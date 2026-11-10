@@ -661,7 +661,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     } catch (err) {
       console.error("❌ [OmniSync AI Debug] AI Akıllı Analiz hatası:", err);
     } finally {
-      // İstek ister başarılı ister hatalı/zaman aşımlı olsun, butonun kilitli kalmasını engeller
       if (!finalTimeSlot) {
         const durationMinutes = detectedDuration || (isSleepTask ? 480 : 60);
         finalTimeSlot = findAvailableSlot(durationMinutes, isSleepTask);
@@ -1006,7 +1005,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                             </span>
                           </div>
 
-                          {/* Pro/Plus Kullanıcıları İçin AI Task-Tip Kartı */}
                           {habit.taskTip && (
                             <div className="p-2.5 rounded-lg bg-indigo-950/60 border border-indigo-500/30 flex items-start gap-2">
                               <span className="text-xs">💡</span>
@@ -1134,7 +1132,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                           </div>
                         </div>
 
-                        {/* Pro/Plus Kullanıcıları İçin AI Task-Tip Kartı */}
                         {habit.taskTip && (
                           <div className="p-3 rounded-lg bg-indigo-950/60 border border-indigo-500/30 flex items-start gap-2.5">
                             <span className="text-sm">💡</span>
@@ -1321,7 +1318,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                         </div>
                       </div>
 
-                      {/* Pro/Plus Kullanıcıları İçin AI Task-Tip Kartı */}
                       {habit.taskTip && (
                         <div className="p-3 rounded-lg bg-indigo-950/60 border border-indigo-500/30 flex items-start gap-2.5">
                           <span className="text-sm">💡</span>
