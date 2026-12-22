@@ -230,24 +230,29 @@ export default function DashboardPage() {
 
   const currentDayHabits = habits.filter((h) => h.day === selectedDay);
 
-  useEffect(() => {
-    const fetchUserDataAndHabits = async () => {
+    useEffect(() => {
+    const applyUserData = (user: any) => {
+      const fullName = (user.user_metadata?.full_name || "Kullanıcı").slice(0, 35);
+      setUserName(fullName);
+      setUserEmail(user.email || "demo@example.com");
+      setUserPlan(user.user_metadata?.plan || "free");
+      setUserGoal(user.user_metadata?.onboarding_goal || "");
+      setUserAvatar(user.user_metadata?.avatar_url || user.user_metadata?.picture || "");
+
+      if (user.user_metadata?.synced_habits) {
+        setHabits(user.user_metadata.synced_habits);
+      } else {
+        const savedHabits = localStorage.getItem("omni_habits_dashboard");
+        if (savedHabits) setHabits(JSON.parse(savedHabits));
+      }
+    };
+
+    const loadInitialUser = async () => {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const fullName = (user.user_metadata?.full_name || "Kullanıcı").slice(0, 35);
-        setUserName(fullName);
-        setUserEmail(user.email || "demo@example.com");
-        setUserPlan(user.user_metadata?.plan || "free");
-        setUserGoal(user.user_metadata?.onboarding_goal || "");
-        setUserAvatar(user.user_metadata?.avatar_url || user.user_metadata?.picture || "");
-        
-        if (user.user_metadata?.synced_habits) {
-          setHabits(user.user_metadata.synced_habits);
-        } else {
-          const savedHabits = localStorage.getItem("omni_habits_dashboard");
-          if (savedHabits) setHabits(JSON.parse(savedHabits));
-        }
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (session?.user) {
+        applyUserData(session.user);
       } else {
         const localName = (localStorage.getItem("omni_user_name") || "Kullanıcı").slice(0, 35);
         setUserName(localName);
@@ -257,11 +262,30 @@ export default function DashboardPage() {
         const savedHabits = localStorage.getItem("omni_habits_dashboard");
         if (savedHabits) setHabits(JSON.parse(savedHabits));
       }
+
+      // URL'deki '#' kalıntısını temizle
+      if (typeof window !== "undefined" && window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+
       setIsHabitsLoaded(true);
       setLoading(false);
     };
-    fetchUserDataAndHabits();
+
+    loadInitialUser();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        applyUserData(session.user);
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
   }, []);
+
 
   const syncHabitsToCloud = async (updatedHabits: any[]) => {
     setHabits(updatedHabits);
