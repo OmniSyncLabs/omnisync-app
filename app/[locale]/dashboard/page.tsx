@@ -233,10 +233,9 @@ export default function DashboardPage() {
   useEffect(() => {
     const applyUserData = (user: any) => {
       if (user.user_metadata?.onboarding_completed === false) {
-  router.replace(`/${locale}/onboarding`);
-  return;
-}
-
+        router.replace(`/${locale}/onboarding`);
+        return;
+      }
 
       const fullName = (user.user_metadata?.full_name || "Kullanıcı").slice(0, 35);
       setUserName(fullName);
@@ -291,7 +290,6 @@ export default function DashboardPage() {
       authListener?.subscription.unsubscribe();
     };
   }, [locale, router]);
-
 
   const syncHabitsToCloud = async (updatedHabits: any[]) => {
     setHabits(updatedHabits);
@@ -1734,18 +1732,34 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className={`p-6 rounded-2xl border-2 relative flex flex-col justify-between ${userPlan === "pro" ? "border-cyan-400 bg-slate-950 shadow-lg shadow-cyan-500/10" : "border-cyan-500/50 bg-slate-950/80"}`}>
+                <div className={`p-6 rounded-2xl border-2 relative flex flex-col justify-between transition-all ${userPlan === "pro" ? "border-cyan-400 bg-slate-950 shadow-lg shadow-cyan-500/10" : isAnnual ? "border-emerald-500/60 bg-slate-950 shadow-lg shadow-emerald-500/10" : "border-cyan-500/50 bg-slate-950/80"}`}>
                   <span className="absolute -top-3 right-4 bg-cyan-400 text-slate-950 font-black text-[10px] px-3 py-0.5 rounded-full uppercase tracking-wider shadow-md">
                     {t.mostPopular}
                   </span>
                   <div>
                     <h4 className="text-sm font-black text-cyan-400 tracking-wider">{t.proTitle}</h4>
-                    <div className="my-3">
-                      <span className="text-3xl font-black text-white">
-                        {isAnnual ? "$4" : "$5"}
-                      </span>
-                      <span className="text-xs text-slate-400 font-medium"> {t.perMonth}</span>
-                      {isAnnual && <span className="block text-[10px] text-emerald-400 font-bold mt-0.5">{t.billedAnnuallyPro}</span>}
+                    <div className="my-5">
+                      <div className="flex items-baseline gap-2.5 flex-wrap">
+                        {isAnnual && (
+                          <span className="text-xl font-bold text-slate-500 line-through decoration-red-500/80 decoration-2">
+                            $5
+                          </span>
+                        )}
+                        <span
+                          className={`text-4xl font-black transition-all duration-300 ${
+                            isAnnual ? "text-emerald-400 scale-105 origin-left" : "text-white"
+                          }`}
+                        >
+                          {isAnnual ? "$4" : "$5"}
+                        </span>
+                        <span className="text-xs text-slate-400 font-medium">{t.perMonth}</span>
+                      </div>
+                      {isAnnual && (
+                        <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+                          <span>{isTr ? "🔥 Yıllık $12 tasarruf" : "🔥 Save $12/year"}</span>
+                          <span className="text-slate-400 font-normal">($48/{isTr ? "yıl" : "yr"})</span>
+                        </div>
+                      )}
                     </div>
                     <div className="text-xs font-bold text-slate-200 mt-4 mb-3 flex items-center gap-1.5">
                       {t.proHeader}
@@ -1768,15 +1782,31 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </button>
                 </div>
 
-                <div className={`p-6 rounded-2xl border-2 relative flex flex-col justify-between ${userPlan === "plus" ? "border-purple-500 bg-slate-950 shadow-lg shadow-purple-500/10" : "border-purple-500/40 bg-slate-950/80"}`}>
+                <div className={`p-6 rounded-2xl border-2 relative flex flex-col justify-between transition-all ${userPlan === "plus" ? "border-purple-500 bg-slate-950 shadow-lg shadow-purple-500/10" : isAnnual ? "border-emerald-500/60 bg-slate-950 shadow-lg shadow-emerald-500/10" : "border-purple-500/40 bg-slate-950/80"}`}>
                   <div>
                     <h4 className="text-sm font-black text-purple-400 tracking-wider">{t.plusTitle}</h4>
-                    <div className="my-3">
-                      <span className="text-3xl font-black text-white">
-                        {isAnnual ? "$6.4" : "$8"}
-                      </span>
-                      <span className="text-xs text-slate-400 font-medium"> {t.perMonth}</span>
-                      {isAnnual && <span className="block text-[10px] text-emerald-400 font-bold mt-0.5">{t.billedAnnuallyPlus}</span>}
+                    <div className="my-5">
+                      <div className="flex items-baseline gap-2.5 flex-wrap">
+                        {isAnnual && (
+                          <span className="text-xl font-bold text-slate-500 line-through decoration-red-500/80 decoration-2">
+                            $8
+                          </span>
+                        )}
+                        <span
+                          className={`text-4xl font-black transition-all duration-300 ${
+                            isAnnual ? "text-emerald-400 scale-105 origin-left" : "text-white"
+                          }`}
+                        >
+                          {isAnnual ? "$6.4" : "$8"}
+                        </span>
+                        <span className="text-xs text-slate-400 font-medium">{t.perMonth}</span>
+                      </div>
+                      {isAnnual && (
+                        <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+                          <span>{isTr ? "🔥 Yıllık $19.2 tasarruf" : "🔥 Save $19.2/year"}</span>
+                          <span className="text-slate-400 font-normal">($76.8/{isTr ? "yıl" : "yr"})</span>
+                        </div>
+                      )}
                     </div>
                     <div className="text-xs font-bold text-slate-200 mt-4 mb-3 flex items-center gap-1.5">
                       {t.plusHeader}
