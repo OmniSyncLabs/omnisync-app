@@ -607,18 +607,209 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     }
   }, [aiEvaluatedFocus]);
 
-  const groupMembers = [
-    { id: 1, name: "Yaren Ünlü", status: isTr ? "1.5 Saat Matematik Çalışıyor" : "1.5h Studying Math", focus: "Sev. 5", hrv: "72 bpm", online: true },
-    { id: 2, name: "Ali Yılmaz", status: isTr ? "Paragraf Soru Çözümü" : "Solving Reading Tests", focus: "Sev. 4", hrv: "65 bpm", online: true },
-    { id: 3, name: "Zeynep Kaya", status: isTr ? "Açık Hava Yürüyüşü" : "Outdoor Walk", focus: "Sev. 2", hrv: "80 bpm", online: false },
-    { id: 4, name: "Mert Demir", status: isTr ? "Dinlenme / Mola" : "Rest & Break", focus: "Sev. 1", hrv: "58 bpm", online: true },
-    { id: 5, name: "Ece Şahin", status: isTr ? "İngilizce Kelime Ezberi" : "English Vocabulary", focus: "Sev. 3", hrv: "70 bpm", online: true },
-    { id: 6, name: "Can Öztürk", status: isTr ? "Fizik Soru Çözümü" : "Physics Practice", focus: "Sev. 5", hrv: "63 bpm", online: false },
-    { id: 7, name: "Selin Arslan", status: isTr ? "Kitap Okuma Saati" : "Reading Time", focus: "Sev. 2", hrv: "76 bpm", online: true },
-    { id: 8, name: "Burak Yıldız", status: isTr ? "Kodlama & Proje" : "Coding & Project", focus: "Sev. 4", hrv: "69 bpm", online: true },
-    { id: 9, name: "Elif Aydın", status: isTr ? "Geometri Tekrarı" : "Geometry Review", focus: "Sev. 4", hrv: "67 bpm", online: false },
-    { id: 10, name: "Deniz Kaan", status: isTr ? "Gece Çalışması" : "Night Session", focus: "Sev. 3", hrv: "71 bpm", online: true },
-  ];
+  // Gerçek Social Party (Supabase) state'leri
+  const [currentRoom, setCurrentRoom] = useState<any | null>(null);
+  const [roomMembers, setRoomMembers] = useState<any[]>([]);
+  const [roomNameInput, setRoomNameInput] = useState<string>("");
+  const [inviteCodeInput, setInviteCodeInput] = useState<string>("");
+  const [myStatusInput, setMyStatusInput] = useState<string>(isTr ? "Derin Odakta" : "Deep Focus");
+  const [roomLoading, setRoomLoading] = useState<boolean>(false);
+  const [roomError, setRoomError] = useState<string>("");
+
+  const generateInviteCode = () =>
+    Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  const fetchUserRoom = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data: memberships } = await supabase
+        .from("room_members")
+        .select("room_id")
+        .eq("user_id", user.id)
+        .limit(1);
+
+      if (memberships && memberships.length > 0) {
+        const roomId = memberships[0].room_id;
+        const { data: room } = await supabase
+          .from("focus_rooms")
+          .select("*")
+          .eq("id", roomId)
+          .single();
+
+        if (room) {
+          setCurrentRoom(room);
+          const { data: members } = await supabase
+            .from("room_members")
+            .select("*")
+            .eq("room_id", roomId)
+            .order("updated_at", { ascending: false });
+          setRoomMembers(members || []);
+        }
+      } else {
+        setCurrentRoom(null);
+        setRoomMembers([]);
+      }
+    } catch (err) {
+      console.error("Oda yükleme hatası:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "group" && userPlan === "plus") {
+      fetchUserRoom();
+    }
+  }, [activeTab, userPlan]);
+
+  const handleCreateRoom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRoomError("");
+    const cleanName = roomNameInput.trim();
+    if (!cleanName) {
+      setRoomError(isTr ? "Lütfen bir oda adı girin." : "Please enter a room name.");
+      return;
+    }
+
+    setRoomLoading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      const inviteCode = generateInviteCode();
+      const { data: room, error: roomErr } = await supabase
+        .from("focus_rooms")
+        .insert({ name: cleanName, invite_code: inviteCode, created_by: user.id })
+        .select()
+        .single();
+
+      if (roomErr) throw roomErr;
+
+      await supabase.from("room_members").insert({
+        room_id: room.id,
+        user_id: user.id,
+        display_name: userName,
+        status: myStatusInput || (isTr ? "Odakta" : "Focusing"),
+        focus_level: aiEvaluatedFocus ? `Sev. ${aiEvaluatedFocus}` : "Sev. 3",
+        hrv: btLiveBpm ? `${btLiveBpm} bpm` : "--",
+      });
+
+      setRoomNameInput("");
+      await fetchUserRoom();
+    } catch (err: any) {
+      console.error(err);
+      setRoomError(isTr ? "Oda oluşturulamadı." : "Could not create room.");
+    } finally {
+      setRoomLoading(false);
+    }
+  };
+
+  const handleJoinRoom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRoomError("");
+    const code = inviteCodeInput.trim().toUpperCase();
+    if (!code) {
+      setRoomError(isTr ? "Lütfen davet kodunu girin." : "Please enter an invite code.");
+      return;
+    }
+
+    setRoomLoading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      const { data: room, error: roomErr } = await supabase
+        .from("focus_rooms")
+        .select("*")
+        .eq("invite_code", code)
+        .single();
+
+      if (roomErr || !room) {
+        setRoomError(isTr ? "Bu davet koduyla bir oda bulunamadı." : "No room found with this invite code.");
+        return;
+      }
+
+      const { count } = await supabase
+        .from("room_members")
+        .select("*", { count: "exact", head: true })
+        .eq("room_id", room.id);
+
+      if ((count || 0) >= 10) {
+        setRoomError(isTr ? "Bu oda maksimum 10 kişilik kapasiteye ulaştı." : "This room has reached the 10-person limit.");
+        return;
+      }
+
+      await supabase.from("room_members").upsert(
+        {
+          room_id: room.id,
+          user_id: user.id,
+          display_name: userName,
+          status: myStatusInput || (isTr ? "Odakta" : "Focusing"),
+          focus_level: aiEvaluatedFocus ? `Sev. ${aiEvaluatedFocus}` : "Sev. 3",
+          hrv: btLiveBpm ? `${btLiveBpm} bpm` : "--",
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "room_id,user_id" }
+      );
+
+      setInviteCodeInput("");
+      await fetchUserRoom();
+    } catch (err) {
+      console.error(err);
+      setRoomError(isTr ? "Odaya katılınamadı." : "Could not join room.");
+    } finally {
+      setRoomLoading(false);
+    }
+  };
+
+  const handleUpdateMyStatus = async () => {
+    if (!currentRoom) return;
+    setRoomLoading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      await supabase
+        .from("room_members")
+        .update({
+          status: myStatusInput.trim() || (isTr ? "Odakta" : "Focusing"),
+          focus_level: aiEvaluatedFocus ? `Sev. ${aiEvaluatedFocus}` : "Sev. 3",
+          hrv: btLiveBpm ? `${btLiveBpm} bpm` : "--",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("room_id", currentRoom.id)
+        .eq("user_id", user.id);
+
+      await fetchUserRoom();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setRoomLoading(false);
+    }
+  };
+
+  const handleLeaveRoom = async () => {
+    if (!currentRoom) return;
+    setRoomLoading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      await supabase
+        .from("room_members")
+        .delete()
+        .eq("room_id", currentRoom.id)
+        .eq("user_id", user.id);
+
+      setCurrentRoom(null);
+      setRoomMembers([]);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setRoomLoading(false);
+    }
+  };
+
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
