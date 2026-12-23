@@ -509,7 +509,7 @@ export default function DashboardPage() {
       }
     };
 
-        const loadInitialUser = async () => {
+            const loadInitialUser = async () => {
       setLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
 
@@ -539,15 +539,6 @@ export default function DashboardPage() {
       setLoading(false);
     });
 
-
-    loadInitialUser();
-
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        applyUserData(session.user);
-        setLoading(false);
-      }
-    });
 
     return () => {
       authListener?.subscription.unsubscribe();
