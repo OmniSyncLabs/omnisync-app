@@ -146,7 +146,18 @@ export default function DashboardPage() {
   const [aiEvaluatedFocus, setAiEvaluatedFocus] = useState<number | null>(null);
   const [isAiEvaluating, setIsAiEvaluating] = useState<boolean>(false);
   const [hrvScore, setHrvScore] = useState<number>(68);
-    const [hrvHistory, setHrvHistory] = useState<
+
+  const [btDeviceName, setBtDeviceName] = useState<string>("");
+  const [btConnected, setBtConnected] = useState<boolean>(false);
+  const [btConnecting, setBtConnecting] = useState<boolean>(false);
+  const [btLiveBpm, setBtLiveBpm] = useState<number | null>(null);
+  const [btLiveHrv, setBtLiveHrv] = useState<number | null>(null);
+  const [btError, setBtError] = useState<string>("");
+  const [btDeviceRef, setBtDeviceRef] = useState<any>(null);
+  const [btDemoActive, setBtDemoActive] = useState<boolean>(false);
+  const btDemoTimerRef = useState<{ id: any }>({ id: null })[0];
+
+  const [hrvHistory, setHrvHistory] = useState<
     { date: string; label: string; bpm: number; hrvMs: number | null; count: number }[]
   >([]);
 
@@ -180,7 +191,7 @@ export default function DashboardPage() {
         const avgHrv =
           btLiveHrv != null
             ? Math.round(
-                (((cur.hrvMs ?? btLiveHrv) * cur.count) + btLiveHrv) / newCount
+                ((cur.hrvMs ?? btLiveHrv) * cur.count + btLiveHrv) / newCount
               )
             : cur.hrvMs;
 
@@ -208,16 +219,6 @@ export default function DashboardPage() {
       return next;
     });
   }, [btConnected, btLiveBpm, btLiveHrv, isTr]);
-
-  const [btDeviceName, setBtDeviceName] = useState<string>("");
-  const [btConnected, setBtConnected] = useState<boolean>(false);
-  const [btConnecting, setBtConnecting] = useState<boolean>(false);
-  const [btLiveBpm, setBtLiveBpm] = useState<number | null>(null);
-  const [btLiveHrv, setBtLiveHrv] = useState<number | null>(null);
-  const [btError, setBtError] = useState<string>("");
-  const [btDeviceRef, setBtDeviceRef] = useState<any>(null);
-  const [btDemoActive, setBtDemoActive] = useState<boolean>(false);
-  const btDemoTimerRef = useState<{ id: any }>({ id: null })[0];
 
   const handleToggleDemoPulse = () => {
     if (btDemoActive) {
@@ -873,7 +874,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     }
   };
 
-
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -925,7 +925,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
       } else if (targetPlan === 'pro') {
         checkoutUrl = isAnnual 
           ? 'https://omnisync-app.lemonsqueezy.com/checkout/buy/35c297b5-7c8a-41ee-a663-f566dae85e2a' 
-          : 'https://omnisync-app.lemonsqueezy.com/checkout/buy/0e12cb09-c14a-4cdd-aa67-c9bd6f6f6917';
+          : 'https://omnisync-app.lemonsqueezy.com/checkout/buy/0e12cb09-c14a-4cdd-aa67-c9bd6f6917';
       }
 
       if (user) {
@@ -936,7 +936,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
       }
       window.location.href = checkoutUrl;
     } catch (error) {
-      window.location.href = 'https://omnisync-app.lemonsqueezy.com/checkout/buy/0e12cb09-c14a-4cdd-aa67-c9bd6f6f6917';
+      window.location.href = 'https://omnisync-app.lemonsqueezy.com/checkout/buy/0e12cb09-c14a-4cdd-aa67-c9bd6f6917';
     }
   };
 
@@ -1165,16 +1165,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
       </div>
     );
   }
-
-  const chartPoints = [
-    { day: isTr ? "Pzt" : "Mon", score: "6/10", x: 10, y: 90 },
-    { day: isTr ? "Sal" : "Tue", score: "8/10", x: 88, y: 50 },
-    { day: isTr ? "Çar" : "Wed", score: "4/10", x: 166, y: 110 },
-    { day: isTr ? "Per" : "Thu", score: "9/10", x: 244, y: 35 },
-    { day: isTr ? "Cum" : "Fri", score: "10/10", x: 322, y: 20 },
-    { day: isTr ? "Cmt" : "Sat", score: "7/10", x: 400, y: 65 },
-    { day: isTr ? "Paz" : "Sun", score: "8/10", x: 480, y: 50 },
-  ];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row font-sans relative">
@@ -1830,7 +1820,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
           </div>
         )}
 
-               {activeTab === "analytics" && (
+        {activeTab === "analytics" && (
           <div className="space-y-6">
             <div className="p-6 bg-slate-900/80 border border-slate-800/80 rounded-2xl shadow-lg space-y-6">
               <div>
@@ -1868,7 +1858,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </button>
                 </div>
               ) : (
-                                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-5">
+                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -1978,7 +1968,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                     </p>
                   </div>
                 </div>
-
               )}
 
               <div className="p-4 bg-slate-950 border border-cyan-500/30 rounded-xl space-y-2">
@@ -1995,8 +1984,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
           </div>
         )}
 
-
-                {activeTab === "group" && (
+        {activeTab === "group" && (
           <div className="space-y-6">
             <div className="p-6 bg-slate-900/80 border border-purple-500/30 rounded-2xl shadow-xl relative overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -2170,7 +2158,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
             </div>
           </div>
         )}
-
 
         {activeTab === "settings" && (
           <div className="space-y-8 max-w-4xl">
