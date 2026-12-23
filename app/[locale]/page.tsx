@@ -1,9 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+
+const SLIDES = [
+  {
+    icon: "🧠",
+    badge: "AI Ritim Motoru",
+    title: "Gününe Değil, Zihinsel Enerjine Göre Planla",
+    desc: "OmniSync, gün içindeki odak zirvelerini ve enerji düşüşlerini analiz eder. Ağır görevleri en verimli saatlerine otomatik yerleştirir.",
+    accent: "from-cyan-500/20 to-blue-600/20 border-cyan-500/30 text-cyan-300",
+  },
+  {
+    icon: "🌙",
+    badge: "Sirkadiyen Denge",
+    title: "Uyku & Kafein Ritmini Koru",
+    desc: "Hedef uyku sürene göre kafein kesme limitini otomatik hesaplar, tükenmişliği (burnout) daha başlamadan önler.",
+    accent: "from-indigo-500/20 to-purple-600/20 border-indigo-500/30 text-indigo-300",
+  },
+  {
+    icon: "⌚",
+    badge: "Biyometri & Odak",
+    title: "Gerçek Verilerle Performansını İzle",
+    desc: "Günlük tamamlama oranları, AI odak puanları ve giyilebilir cihaz uyumuyla kendini her gün daha yakından tanı.",
+    accent: "from-emerald-500/20 to-cyan-600/20 border-emerald-500/30 text-emerald-300",
+  },
+  {
+    icon: "👥",
+    badge: "Social Party",
+    title: "Arkadaşlarınla Aynı Anda Odaklan",
+    desc: "10 kişilik canlı odak odalarında arkadaşlarının anlık durumunu gör, birlikte disiplin kazan ve hedeflerini tuttur.",
+    accent: "from-amber-500/20 to-orange-600/20 border-amber-500/30 text-amber-300",
+  },
+];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,14 +46,25 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
+  // Tanıtım Slayt Modalı
+  const [showShowcase, setShowShowcase] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  useEffect(() => {
+    if (!showShowcase) return;
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [showShowcase]);
+
   // Google ile Giriş Fonksiyonu
   const handleGoogleLogin = async () => {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-         redirectTo: `${window.location.origin}/${locale}/dashboard`,
-
+          redirectTo: `${window.location.origin}/${locale}/dashboard`,
         },
       });
       if (error) {
@@ -38,36 +80,38 @@ export default function LoginPage() {
     setLoading(true);
     setErrorMsg("");
 
-    // Supabase ile Gerçek Doğrulama
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
     if (error || !data?.user) {
-      // Hata durumunda KESİNLİKLE yönlendirme yapmıyoruz!
       setErrorMsg("E-posta adresi veya şifre hatalı!");
       setLoading(false);
       return;
     }
 
-    // Yalnızca doğrulama başarılı olursa yönlendir
     if (typeof window !== "undefined") {
       localStorage.setItem("omni_user_email", data.user.email || email);
     }
 
     setLoading(false);
     if (data.user.user_metadata?.onboarding_completed === false) {
-  router.push(`/${locale}/onboarding`);
-} else {
-  router.push(`/${locale}/dashboard`);
-}
-
+      router.push(`/${locale}/onboarding`);
+    } else {
+      router.push(`/${locale}/dashboard`);
+    }
   };
 
+  const currentSlide = SLIDES[slideIndex];
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white p-4">
-      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white p-4 relative overflow-hidden">
+      {/* Hafif arka plan ambiyansı */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 bg-blue-600/10 rounded-full blur-3xl" />
+
+      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl p-8 shadow-2xl relative z-10">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
             OmniSync
@@ -87,7 +131,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={handleGoogleLogin}
-          className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-700 bg-slate-950 hover:bg-slate-800 text-slate-200 font-medium text-sm transition-all shadow-sm mb-6"
+          className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-700 bg-slate-950 hover:bg-slate-800 text-slate-200 font-medium text-sm transition-all shadow-sm mb-6 cursor-pointer"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path
@@ -148,29 +192,118 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition disabled:opacity-50 mt-2"
+            className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition disabled:opacity-50 mt-2 cursor-pointer"
           >
             {loading ? "Doğrulanıyor..." : "Giriş Yap"}
           </button>
         </form>
 
-        <div className="mt-6 text-center text-xs text-slate-400 space-y-2">
+        <div className="mt-6 text-center text-xs text-slate-400 space-y-3">
           <div>
             Hesabınız yok mu?{" "}
             <Link href={`/${locale}/signup`} className="text-cyan-400 hover:underline font-medium">
               Kayıt Ol
             </Link>
           </div>
-          <div className="pt-2 border-t border-slate-800/80">
-            <Link
-              href={`/${locale}/pricing`}
-              className="text-slate-400 hover:text-cyan-400 transition font-medium"
+          <div className="pt-3 border-t border-slate-800/80">
+            <button
+              type="button"
+              onClick={() => {
+                setSlideIndex(0);
+                setShowShowcase(true);
+              }}
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/40 text-cyan-300 hover:text-cyan-200 transition font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
             >
-              Paketleri İncele / Fiyatlandırma →
-            </Link>
+              <span>✨</span>
+              <span>OmniSync Nasıl Çalışır? (Keşfet)</span>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* TANITIM SLAYT GÖSTERİSİ MODALI */}
+      {showShowcase && (
+        <div
+          onClick={() => setShowShowcase(false)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl relative space-y-6"
+          >
+            <button
+              type="button"
+              onClick={() => setShowShowcase(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-950 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition"
+            >
+              ✕
+            </button>
+
+            <div className={`p-6 rounded-2xl bg-gradient-to-br border text-center space-y-4 transition-all duration-300 ${currentSlide.accent}`}>
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-950/70 border border-white/10 flex items-center justify-center text-3xl shadow-lg">
+                {currentSlide.icon}
+              </div>
+              <span className="inline-block px-3 py-1 rounded-full bg-slate-950/60 border border-white/10 text-[10px] font-bold uppercase tracking-widest">
+                {currentSlide.badge}
+              </span>
+              <h2 className="text-xl font-black text-white leading-snug">
+                {currentSlide.title}
+              </h2>
+              <p className="text-xs text-slate-200/90 leading-relaxed">
+                {currentSlide.desc}
+              </p>
+            </div>
+
+            {/* Slayt Kontrolleri */}
+            <div className="flex items-center justify-between px-1">
+              <button
+                type="button"
+                onClick={() => setSlideIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
+                className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition cursor-pointer"
+              >
+                ← Geri
+              </button>
+
+              <div className="flex items-center gap-2">
+                {SLIDES.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSlideIndex(i)}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      i === slideIndex ? "w-6 bg-cyan-400" : "w-2 bg-slate-700 hover:bg-slate-600"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSlideIndex((prev) => (prev + 1) % SLIDES.length)}
+                className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition cursor-pointer"
+              >
+                İleri →
+              </button>
+            </div>
+
+            <div className="flex gap-3 pt-1">
+              <Link
+                href={`/${locale}/signup`}
+                className="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold rounded-xl text-xs text-center shadow-lg shadow-cyan-500/20 transition"
+              >
+                Hemen Başla →
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowShowcase(false)}
+                className="px-4 py-3 bg-slate-950 border border-slate-800 hover:border-slate-600 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer"
+              >
+                Girişe Dön
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
