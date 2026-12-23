@@ -1651,27 +1651,44 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
             </div>
 
             <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl">
-              <button
+                            <button
                 type="button"
                 onClick={() => setIsCircadianOpen(!isCircadianOpen)}
-                className="w-full flex items-center justify-between gap-3 cursor-pointer text-left"
+                className="w-full flex items-center justify-between gap-3 cursor-pointer text-left group"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <h3 className="text-sm font-bold text-cyan-400 tracking-wider">{t.sec2Title}</h3>
                   {!isCircadianOpen && (
-                    <span className="hidden sm:inline-block text-[11px] text-slate-400 font-medium truncate">
-                      {sleepTarget.replace("Hours", "h")} · {caffeineBuffer.split(" ")[0]}h · {timezone.split("/")[1] || timezone}
-                    </span>
+                    <div className="hidden sm:flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 text-[10px] font-medium text-slate-300 whitespace-nowrap">
+                        🌙 {sleepTarget.replace(" Hours", "h")}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 text-[10px] font-medium text-slate-300 whitespace-nowrap">
+                        ☕ {caffeineBuffer.split(" ")[0]}h
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 text-[10px] font-medium text-slate-300 whitespace-nowrap">
+                        🌍 {(timezone.split("/")[1] || timezone).replace("_", " ")}
+                      </span>
+                    </div>
                   )}
                 </div>
-                <span
-                  className={`text-cyan-400 text-lg leading-none transition-transform duration-200 shrink-0 ${
-                    isCircadianOpen ? "rotate-180" : "rotate-0"
+                <div
+                  className={`w-7 h-7 rounded-full bg-slate-950/80 border border-slate-800 group-hover:border-cyan-500/40 flex items-center justify-center shrink-0 transition-all duration-200 ${
+                    isCircadianOpen ? "rotate-180 border-cyan-500/40" : "rotate-0"
                   }`}
                 >
-                  ⌄
-                </span>
+                  <svg
+                    className="w-4 h-4 text-cyan-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2.5}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
               </button>
+
 
               {isCircadianOpen && (
                 <div className="space-y-6 mt-6 pt-5 border-t border-slate-800/80">
