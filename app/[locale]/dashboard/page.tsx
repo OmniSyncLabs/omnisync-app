@@ -141,6 +141,7 @@ export default function DashboardPage() {
   const [wearableDevice, setWearableDevice] = useState<string>("No wearable");
   const [settingsSaved, setSettingsSaved] = useState<boolean>(false);
   const [openSettingPanel, setOpenSettingPanel] = useState<"notifications" | "privacy" | "support" | null>(null);
+  const [isCircadianOpen, setIsCircadianOpen] = useState<boolean>(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<"overview" | "habits" | "analytics" | "group" | "settings">("overview");
 
@@ -1649,120 +1650,145 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
               </div>
             </div>
 
-            <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl space-y-6">
-              <h3 className="text-sm font-bold text-cyan-400 tracking-wider">{t.sec2Title}</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <h4 className="text-xs font-bold text-white">{t.sleepTargetTitle}</h4>
-                    <span className="text-xs text-cyan-400 font-bold">{sleepTarget}</span>
-                  </div>
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-                    <select
-                      value={sleepTarget}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSleepTarget(val);
-                        saveSettings({ sleepTarget: val });
-                      }}
-                      className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
-                    >
-                      <option value="5.0 Hours" className="bg-slate-900 text-white">5.0 Hours (5 Saat)</option>
-                      <option value="5.5 Hours" className="bg-slate-900 text-white">5.5 Hours (5.5 Saat)</option>
-                      <option value="6.0 Hours" className="bg-slate-900 text-white">6.0 Hours (6 Saat)</option>
-                      <option value="6.5 Hours" className="bg-slate-900 text-white">6.5 Hours (6.5 Saat)</option>
-                      <option value="7.0 Hours" className="bg-slate-900 text-white">7.0 Hours (7 Saat)</option>
-                      <option value="7.5 Hours" className="bg-slate-900 text-white">7.5 Hours (7.5 Saat)</option>
-                      <option value="8.0 Hours" className="bg-slate-900 text-white">8.0 Hours (8 Saat)</option>
-                      <option value="8.5 Hours" className="bg-slate-900 text-white">8.5 Hours (8.5 Saat)</option>
-                      <option value="9.0 Hours" className="bg-slate-900 text-white">9.0 Hours (9 Saat)</option>
-                      <option value="9.5 Hours" className="bg-slate-900 text-white">9.5 Hours (9.5 Saat)</option>
-                      <option value="10.0 Hours" className="bg-slate-900 text-white">10.0 Hours (10 Saat)</option>
-                    </select>
-                  </div>
+            <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl">
+              <button
+                type="button"
+                onClick={() => setIsCircadianOpen(!isCircadianOpen)}
+                className="w-full flex items-center justify-between gap-3 cursor-pointer text-left"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <h3 className="text-sm font-bold text-cyan-400 tracking-wider">{t.sec2Title}</h3>
+                  {!isCircadianOpen && (
+                    <span className="hidden sm:inline-block text-[11px] text-slate-400 font-medium truncate">
+                      {sleepTarget.replace("Hours", "h")} · {caffeineBuffer.split(" ")[0]}h · {timezone.split("/")[1] || timezone}
+                    </span>
+                  )}
                 </div>
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <h4 className="text-xs font-bold text-white">{t.caffeineTitle}</h4>
-                    <span className="text-xs text-cyan-400 font-bold">{caffeineBuffer.split(" ")[0]}h</span>
-                  </div>
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-                    <select
-                      value={caffeineBuffer}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setCaffeineBuffer(val);
-                        saveSettings({ caffeineBuffer: val });
-                      }}
-                      className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
-                    >
-                      <option value={`5.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.0 {t.hoursBeforeSleep}</option>
-                      <option value={`5.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.5 {t.hoursBeforeSleep}</option>
-                      <option value={`6.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.0 {t.hoursBeforeSleep}</option>
-                      <option value={`6.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.5 {t.hoursBeforeSleep}</option>
-                      <option value={`7.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.0 {t.hoursBeforeSleep}</option>
-                      <option value={`7.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.5 {t.hoursBeforeSleep}</option>
-                      <option value={`8.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.0 {t.hoursBeforeSleep}</option>
-                      <option value={`8.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.5 {t.hoursBeforeSleep}</option>
-                      <option value={`9.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.0 {t.hoursBeforeSleep}</option>
-                      <option value={`9.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.5 {t.hoursBeforeSleep}</option>
-                      <option value={`10.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">10.0 {t.hoursBeforeSleep}</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 bg-indigo-950/40 border border-indigo-500/20 rounded-xl text-[11px] text-indigo-200">
-                ☕ {isTr
-                  ? `Aktif Özet: ${sleepTarget.replace("Hours", "saat")} uyku hedefi için kafeini uykudan ${caffeineBuffer.split(" ")[0]} saat önce kesmen önerilir.`
-                  : `Active Summary: Cut caffeine ${caffeineBuffer.split(" ")[0]}h before bedtime to hit your ${sleepTarget} goal.`}
-              </div>
-
-              <div>
-                <div className="flex justify-between items-center mb-2">
-                  <h4 className="text-sm font-bold text-white">{t.timezoneTitle}</h4>
-                  <span className="text-xs text-cyan-400 font-bold">{timezone}</span>
-                </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-                  <select
-                    value={timezone}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setTimezone(val);
-                      saveSettings({ timezone: val });
-                    }}
-                    className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
-                  >
-                    <option value="Europe/Istanbul" className="bg-slate-900 text-white">Europe/Istanbul (İstanbul, Türkiye)</option>
-                    <option value="Europe/Berlin" className="bg-slate-900 text-white">Europe/Berlin (Berlin, Almanya)</option>
-                    <option value="Europe/London" className="bg-slate-900 text-white">Europe/London (Londra, İngiltere)</option>
-                    <option value="Europe/Paris" className="bg-slate-900 text-white">Europe/Paris (Paris, Fransa)</option>
-                    <option value="America/New_York" className="bg-slate-900 text-white">America/New_York (New York, ABD)</option>
-                    <option value="America/Los_Angeles" className="bg-slate-900 text-white">America/Los_Angeles (Los Angeles, ABD)</option>
-                    <option value="Asia/Tokyo" className="bg-slate-900 text-white">Asia/Tokyo (Tokyo, Japonya)</option>
-                    <option value="Asia/Dubai" className="bg-slate-900 text-white">Asia/Dubai (Dubai, BAE)</option>
-                    <option value="Asia/Singapore" className="bg-slate-900 text-white">Asia/Singapore (Singapur)</option>
-                    <option value="Australia/Sydney" className="bg-slate-900 text-white">Australia/Sydney (Sidney, Avustralya)</option>
-                  </select>
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
-                <div className="min-w-0">
-                  <h4 className="text-sm font-bold text-white">{t.aiVoiceTitle}</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">{t.aiVoiceSub}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !aiVoiceBriefing;
-                    setAiVoiceBriefing(next);
-                    saveSettings({ aiVoiceBriefing: next });
-                  }}
-                  className={`w-11 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${aiVoiceBriefing ? "bg-cyan-500" : "bg-slate-800"}`}
+                <span
+                  className={`text-cyan-400 text-lg leading-none transition-transform duration-200 shrink-0 ${
+                    isCircadianOpen ? "rotate-180" : "rotate-0"
+                  }`}
                 >
-                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${aiVoiceBriefing ? "translate-x-5" : "translate-x-0"}`} />
-                </button>
-              </div>
+                  ⌄
+                </span>
+              </button>
+
+              {isCircadianOpen && (
+                <div className="space-y-6 mt-6 pt-5 border-t border-slate-800/80">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <h4 className="text-xs font-bold text-white">{t.sleepTargetTitle}</h4>
+                        <span className="text-xs text-cyan-400 font-bold">{sleepTarget}</span>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                        <select
+                          value={sleepTarget}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setSleepTarget(val);
+                            saveSettings({ sleepTarget: val });
+                          }}
+                          className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                        >
+                          <option value="5.0 Hours" className="bg-slate-900 text-white">5.0 Hours (5 Saat)</option>
+                          <option value="5.5 Hours" className="bg-slate-900 text-white">5.5 Hours (5.5 Saat)</option>
+                          <option value="6.0 Hours" className="bg-slate-900 text-white">6.0 Hours (6 Saat)</option>
+                          <option value="6.5 Hours" className="bg-slate-900 text-white">6.5 Hours (6.5 Saat)</option>
+                          <option value="7.0 Hours" className="bg-slate-900 text-white">7.0 Hours (7 Saat)</option>
+                          <option value="7.5 Hours" className="bg-slate-900 text-white">7.5 Hours (7.5 Saat)</option>
+                          <option value="8.0 Hours" className="bg-slate-900 text-white">8.0 Hours (8 Saat)</option>
+                          <option value="8.5 Hours" className="bg-slate-900 text-white">8.5 Hours (8.5 Saat)</option>
+                          <option value="9.0 Hours" className="bg-slate-900 text-white">9.0 Hours (9 Saat)</option>
+                          <option value="9.5 Hours" className="bg-slate-900 text-white">9.5 Hours (9.5 Saat)</option>
+                          <option value="10.0 Hours" className="bg-slate-900 text-white">10.0 Hours (10 Saat)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <h4 className="text-xs font-bold text-white">{t.caffeineTitle}</h4>
+                        <span className="text-xs text-cyan-400 font-bold">{caffeineBuffer.split(" ")[0]}h</span>
+                      </div>
+                      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                        <select
+                          value={caffeineBuffer}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setCaffeineBuffer(val);
+                            saveSettings({ caffeineBuffer: val });
+                          }}
+                          className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                        >
+                          <option value={`5.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.0 {t.hoursBeforeSleep}</option>
+                          <option value={`5.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.5 {t.hoursBeforeSleep}</option>
+                          <option value={`6.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.0 {t.hoursBeforeSleep}</option>
+                          <option value={`6.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.5 {t.hoursBeforeSleep}</option>
+                          <option value={`7.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.0 {t.hoursBeforeSleep}</option>
+                          <option value={`7.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.5 {t.hoursBeforeSleep}</option>
+                          <option value={`8.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.0 {t.hoursBeforeSleep}</option>
+                          <option value={`8.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.5 {t.hoursBeforeSleep}</option>
+                          <option value={`9.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.0 {t.hoursBeforeSleep}</option>
+                          <option value={`9.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.5 {t.hoursBeforeSleep}</option>
+                          <option value={`10.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">10.0 {t.hoursBeforeSleep}</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-indigo-950/40 border border-indigo-500/20 rounded-xl text-[11px] text-indigo-200">
+                    ☕ {isTr
+                      ? `Aktif Özet: ${sleepTarget.replace("Hours", "saat")} uyku hedefi için kafeini uykudan ${caffeineBuffer.split(" ")[0]} saat önce kesmen önerilir.`
+                      : `Active Summary: Cut caffeine ${caffeineBuffer.split(" ")[0]}h before bedtime to hit your ${sleepTarget} goal.`}
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <h4 className="text-sm font-bold text-white">{t.timezoneTitle}</h4>
+                      <span className="text-xs text-cyan-400 font-bold">{timezone}</span>
+                    </div>
+                    <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                      <select
+                        value={timezone}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setTimezone(val);
+                          saveSettings({ timezone: val });
+                        }}
+                        className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                      >
+                        <option value="Europe/Istanbul" className="bg-slate-900 text-white">Europe/Istanbul (İstanbul, Türkiye)</option>
+                        <option value="Europe/Berlin" className="bg-slate-900 text-white">Europe/Berlin (Berlin, Almanya)</option>
+                        <option value="Europe/London" className="bg-slate-900 text-white">Europe/London (Londra, İngiltere)</option>
+                        <option value="Europe/Paris" className="bg-slate-900 text-white">Europe/Paris (Paris, Fransa)</option>
+                        <option value="America/New_York" className="bg-slate-900 text-white">America/New_York (New York, ABD)</option>
+                        <option value="America/Los_Angeles" className="bg-slate-900 text-white">America/Los_Angeles (Los Angeles, ABD)</option>
+                        <option value="Asia/Tokyo" className="bg-slate-900 text-white">Asia/Tokyo (Tokyo, Japonya)</option>
+                        <option value="Asia/Dubai" className="bg-slate-900 text-white">Asia/Dubai (Dubai, BAE)</option>
+                        <option value="Asia/Singapore" className="bg-slate-900 text-white">Asia/Singapore (Singapur)</option>
+                        <option value="Australia/Sydney" className="bg-slate-900 text-white">Australia/Sydney (Sidney, Avustralya)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-white">{t.aiVoiceTitle}</h4>
+                      <p className="text-xs text-slate-400 mt-0.5">{t.aiVoiceSub}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !aiVoiceBriefing;
+                        setAiVoiceBriefing(next);
+                        saveSettings({ aiVoiceBriefing: next });
+                      }}
+                      className={`w-11 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${aiVoiceBriefing ? "bg-cyan-500" : "bg-slate-800"}`}
+                    >
+                      <div className={`w-4 h-4 rounded-full bg-white transition-transform ${aiVoiceBriefing ? "translate-x-5" : "translate-x-0"}`} />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl space-y-4">
