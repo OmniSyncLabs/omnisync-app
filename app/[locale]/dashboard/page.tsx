@@ -1717,18 +1717,25 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                     {t.activePlan}: <span className="text-white font-bold uppercase">{(userPlan === 'free' || userPlan === 'basic') ? 'Basic ($0)' : userPlan}</span>
                   </p>
                 </div>
-                <div className="flex items-center gap-3 bg-slate-950 p-2 border border-slate-800 rounded-xl">
-                  <span className={`text-xs font-bold ${!isAnnual ? "text-cyan-400" : "text-slate-400"}`}>{t.monthly}</span>
-                  <button
-                    onClick={() => setIsAnnual(!isAnnual)}
-                    className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer ${isAnnual ? "bg-emerald-500" : "bg-slate-800"}`}
-                  >
-                    <div className={`w-4 h-4 rounded-full bg-white transition-transform ${isAnnual ? "translate-x-6" : "translate-x-0"}`} />
-                  </button>
-                  <span className={`text-xs font-bold ${isAnnual ? "text-emerald-400" : "text-slate-400"}`}>
-                    {t.annual} <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30">{t.save20}</span>
-                  </span>
-                </div>
+                <div className="flex items-center gap-3 bg-slate-950 px-3 py-2 border border-slate-800 rounded-xl shrink-0">
+  <span className={`text-xs font-bold whitespace-nowrap ${!isAnnual ? "text-cyan-400" : "text-slate-400"}`}>
+    {t.monthly}
+  </span>
+  <button
+    type="button"
+    onClick={() => setIsAnnual(!isAnnual)}
+    className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${isAnnual ? "bg-emerald-500" : "bg-slate-800"}`}
+  >
+    <div className={`w-4 h-4 rounded-full bg-white transition-transform ${isAnnual ? "translate-x-6" : "translate-x-0"}`} />
+  </button>
+  <span className={`text-xs font-bold flex items-center gap-1.5 whitespace-nowrap ${isAnnual ? "text-emerald-400" : "text-slate-400"}`}>
+    <span>{t.annual}</span>
+    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 whitespace-nowrap">
+      {t.save20}
+    </span>
+  </span>
+</div>
+
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
