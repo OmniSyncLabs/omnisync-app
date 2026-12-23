@@ -1083,13 +1083,28 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   <span>HRV Score (3-day)</span>
                   <span>❤️</span>
                 </div>
-                {wearableDevice === "No wearable" ? (
+                                {!btConnected && wearableDevice === "No wearable" ? (
                   <div className="mt-2 flex items-center gap-2 text-slate-500 text-xs font-bold italic">
                     🔒 Cihaz Bağlı Değil
                   </div>
                 ) : (
-                  <div className="text-2xl font-black text-purple-400 mt-2">{hrvScore} bpm</div>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="text-2xl font-black text-purple-400">
+                      {btConnected && btLiveBpm ? btLiveBpm : hrvScore} bpm
+                    </span>
+                    {btConnected && (
+                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full animate-pulse">
+                        ● Canlı
+                      </span>
+                    )}
+                  </div>
                 )}
+                {btConnected && btLiveHrv && (
+                  <p className="text-[10px] text-slate-400 mt-1 font-mono">
+                    RR-Interval: {btLiveHrv} ms
+                  </p>
+                )}
+
               </div>
 
               <div className="p-5 bg-slate-900/80 border border-slate-800/80 rounded-2xl shadow-lg">
