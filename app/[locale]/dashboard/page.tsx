@@ -230,8 +230,13 @@ export default function DashboardPage() {
 
   const currentDayHabits = habits.filter((h) => h.day === selectedDay);
 
-    useEffect(() => {
+  useEffect(() => {
     const applyUserData = (user: any) => {
+      if (!user.user_metadata?.onboarding_completed) {
+        router.replace(`/${locale}/onboarding`);
+        return;
+      }
+
       const fullName = (user.user_metadata?.full_name || "Kullanıcı").slice(0, 35);
       setUserName(fullName);
       setUserEmail(user.email || "demo@example.com");
@@ -284,7 +289,7 @@ export default function DashboardPage() {
     return () => {
       authListener?.subscription.unsubscribe();
     };
-  }, []);
+  }, [locale, router]);
 
 
   const syncHabitsToCloud = async (updatedHabits: any[]) => {
