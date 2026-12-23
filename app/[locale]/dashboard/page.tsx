@@ -1868,12 +1868,18 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </button>
                 </div>
               ) : (
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-5">
+                                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                       <span className="text-xs font-bold text-emerald-400">
-                        {isTr ? "Kalibrasyon Sürüyor (1/7 Gün)" : "Calibrating (Day 1 of 7)"}
+                        {hrvHistory.length >= 7
+                          ? isTr
+                            ? "Haftalık Veri Hazır (7/7 Gün)"
+                            : "Weekly Data Ready (7/7 Days)"
+                          : isTr
+                          ? `Kalibrasyon Sürüyor (${Math.max(1, hrvHistory.length)}/7 Gün)`
+                          : `Calibrating (Day ${Math.max(1, hrvHistory.length)} of 7)`}
                       </span>
                     </div>
                     <span className="text-[11px] text-slate-400 font-mono">
@@ -1900,21 +1906,79 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                     </div>
                   </div>
 
+                  {hrvHistory.length >= 2 && (
+                    <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+                      <div className="flex justify-between items-center text-[11px] text-slate-400 mb-3">
+                        <span>{isTr ? "Günlük Ortalama Nabız (bpm)" : "Daily Avg Heart Rate (bpm)"}</span>
+                        <span className="font-mono text-cyan-400">
+                          {hrvHistory.length} {isTr ? "gün kayıtlı" : "days recorded"}
+                        </span>
+                      </div>
+                      <svg className="w-full h-36 overflow-visible" viewBox="0 0 420 120">
+                        <polyline
+                          fill="none"
+                          stroke="#22d3ee"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points={hrvHistory
+                            .map((pt, i) => {
+                              const x =
+                                hrvHistory.length === 1
+                                  ? 210
+                                  : (i / (hrvHistory.length - 1)) * 380 + 20;
+                              const clamped = Math.min(120, Math.max(40, pt.bpm));
+                              const y = 100 - ((clamped - 40) / 80) * 80;
+                              return `${x},${y}`;
+                            })
+                            .join(" ")}
+                        />
+                        {hrvHistory.map((pt, i) => {
+                          const x =
+                            hrvHistory.length === 1
+                              ? 210
+                              : (i / (hrvHistory.length - 1)) * 380 + 20;
+                          const clamped = Math.min(120, Math.max(40, pt.bpm));
+                          const y = 100 - ((clamped - 40) / 80) * 80;
+                          return (
+                            <g key={pt.date}>
+                              <circle cx={x} cy={y} r="4.5" className="fill-cyan-400 stroke-slate-950 stroke-2" />
+                              <text x={x} y={y - 8} textAnchor="middle" className="text-[9px] fill-cyan-300 font-bold">
+                                {pt.bpm}
+                              </text>
+                              <text x={x} y="116" textAnchor="middle" className="text-[9px] fill-slate-400">
+                                {pt.label}
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </svg>
+                    </div>
+                  )}
+
                   <div className="space-y-2">
                     <div className="flex justify-between text-[11px] text-slate-400">
                       <span>{isTr ? "Haftalık grafik ilerlemesi" : "Weekly chart progress"}</span>
-                      <span className="font-bold text-cyan-400">1 / 7</span>
+                      <span className="font-bold text-cyan-400">
+                        {Math.min(7, Math.max(1, hrvHistory.length))} / 7
+                      </span>
                     </div>
                     <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                      <div className="h-full w-[14%] bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500" />
+                      <div
+                        className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500"
+                        style={{
+                          width: `${Math.min(100, (Math.max(1, hrvHistory.length) / 7) * 100)}%`,
+                        }}
+                      />
                     </div>
                     <p className="text-[11px] text-slate-500">
                       {isTr
-                        ? "Gerçek trend grafiği, en az birkaç günlük ölçüm biriktikten sonra çizilir."
-                        : "The trend chart will appear once multiple days of real measurements are recorded."}
+                        ? "Her ölçüm bugünün ortalamasına eklenir ve cihazınızda saklanır."
+                        : "Every measurement is averaged into today's entry and saved locally."}
                     </p>
                   </div>
                 </div>
+
               )}
 
               <div className="p-4 bg-slate-950 border border-cyan-500/30 rounded-xl space-y-2">
