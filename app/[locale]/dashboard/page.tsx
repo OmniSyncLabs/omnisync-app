@@ -160,7 +160,114 @@ export default function DashboardPage() {
 
   const [aiEvaluatedFocus, setAiEvaluatedFocus] = useState<number | null>(null);
   const [isAiEvaluating, setIsAiEvaluating] = useState<boolean>(false);
-  const [hrvScore] = useState<number>(68);
+    const [hrvScore, setHrvScore] = useState<number>(68);
+  const [btDeviceName, setBtDeviceName] = useState<string>("");
+  const [btConnected, setBtConnected] = useState<boolean>(false);
+  const [btConnecting, setBtConnecting] = useState<boolean>(false);
+  const [btLiveBpm, setBtLiveBpm] = useState<number | null>(null);
+  const [btLiveHrv, setBtLiveHrv] = useState<number | null>(null);
+  const [btError, setBtError] = useState<string>("");
+  const [btDeviceRef, setBtDeviceRef] = useState<any>(null);
+
+  const handleConnectBluetooth = async () => {
+    setBtError("");
+    if (typeof navigator === "undefined" || !(navigator as any).bluetooth) {
+      setBtError(
+        isTr
+          ? "Tarayıcınız Web Bluetooth desteklemiyor. Chrome, Edge veya Opera kullanın."
+          : "Web Bluetooth is not supported in this browser. Use Chrome, Edge, or Opera."
+      );
+      return;
+    }
+
+    try {
+      setBtConnecting(true);
+      const device = await (navigator as any).bluetooth.requestDevice({
+        filters: [{ services: ["heart_rate"] }],
+        optionalServices: ["battery_service"],
+      });
+
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService("heart_rate");
+      const characteristic = await service.getCharacteristic("heart_rate_measurement");
+
+      await characteristic.startNotifications();
+      characteristic.addEventListener("characteristicvaluechanged", (event: any) => {
+        const value: DataView = event.target.value;
+        const flags = value.getUint8(0);
+        const rate16Bits = flags & 0x1;
+        let offset = 1;
+        let bpm = 0;
+
+        if (rate16Bits) {
+          bpm = value.getUint16(offset, true);
+          offset += 2;
+        } else {
+          bpm = value.getUint8(offset);
+          offset += 1;
+        }
+
+        // Energy expended varsa atla
+        if (flags & 0x08) offset += 2;
+
+        // RR interval (HRV hesaplama için)
+        if (flags & 0x10 && value.byteLength >= offset + 2) {
+          const rrIntervals: number[] = [];
+          while (offset + 1 < value.byteLength) {
+            const rr = (value.getUint16(offset, true) / 1024) * 1000; // ms
+            rrIntervals.push(rr);
+            offset += 2;
+          }
+          if (rrIntervals.length > 0) {
+            const avgRr = Math.round(rrIntervals.reduce((a, b) => a + b, 0) / rrIntervals.length);
+            setBtLiveHrv(avgRr);
+          }
+        }
+
+        setBtLiveBpm(bpm);
+        setHrvScore(bpm);
+      });
+
+      device.addEventListener("gattserverdisconnected", () => {
+        setBtConnected(false);
+        setBtLiveBpm(null);
+      });
+
+      setBtDeviceRef(device);
+      setBtDeviceName(device.name || "Bluetooth Wearable");
+      setBtConnected(true);
+      if (wearableDevice === "No wearable") {
+        setWearableDevice(device.name || "Bluetooth Wearable");
+        saveSettings({ wearableDevice: device.name || "Bluetooth Wearable" });
+      }
+    } catch (err: any) {
+      if (err?.name !== "NotFoundError") {
+        setBtError(
+          isTr
+            ? "Bağlantı kurulamadı. Cihazın açık ve eşleşmeye hazır olduğundan emin olun."
+            : "Could not connect. Make sure your device is on and ready to pair."
+        );
+      }
+    } finally {
+      setBtConnecting(false);
+    }
+  };
+
+  const handleDisconnectBluetooth = () => {
+    try {
+      if (btDeviceRef?.gatt?.connected) {
+        btDeviceRef.gatt.disconnect();
+      }
+    } catch (err) {
+      console.error("Bluetooth disconnect error:", err);
+    }
+    setBtConnected(false);
+    setBtLiveBpm(null);
+    setBtLiveHrv(null);
+    setBtDeviceName("");
+    setBtDeviceRef(null);
+  };
+
 
   const [realtimeAiTip, setRealtimeAiTip] = useState<string>("");
   const [isTipLoading, setIsTipLoading] = useState<boolean>(false);
