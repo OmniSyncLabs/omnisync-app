@@ -22,7 +22,7 @@ const ALLOWED_DOMAINS = [
 export default function SignupPage() {
   const router = useRouter();
   const params = useParams();
-  const locale = params?.locale || "tr";
+  const locale = (params?.locale as string) || "tr";
 
   const [step, setStep] = useState(1);
   const [goal, setGoal] = useState("");
@@ -116,7 +116,7 @@ export default function SignupPage() {
           const now = new Date().getTime();
           const isNewUser = now - createdAt < 2 * 60 * 1000;
 
-          if (isNewUser) {
+          if (isNewUser || !user.user_metadata?.onboarding_completed) {
             setStep(4);
           } else {
             window.location.href = `/${locale}/dashboard`;
@@ -150,6 +150,7 @@ export default function SignupPage() {
             onboarding_goal: goal,
             onboarding_time: timeCommitment,
             plan: "free",
+            onboarding_completed: false,
           },
         },
       });
@@ -192,7 +193,7 @@ export default function SignupPage() {
       if (typeof window !== "undefined") {
         localStorage.setItem("omni_user_plan", "free");
       }
-      router.push(`/${locale}/dashboard`);
+      router.push(`/${locale}/onboarding`);
       return;
     }
 
@@ -495,11 +496,21 @@ export default function SignupPage() {
           </div>
         )}
 
-        <div className="mt-6 text-center text-xs text-slate-400">
-          Zaten hesabınız var mı?{" "}
-          <Link href={`/${locale}`} className="text-cyan-400 hover:underline font-medium">
-            Giriş Yap
-          </Link>
+        <div className="mt-6 text-center text-xs text-slate-400 space-y-2">
+          <div>
+            Zaten hesabınız var mı?{" "}
+            <Link href={`/${locale}`} className="text-cyan-400 hover:underline font-medium">
+              Giriş Yap
+            </Link>
+          </div>
+          <div className="pt-2 border-t border-slate-800/80">
+            <Link
+              href={`/${locale}/pricing`}
+              className="text-slate-400 hover:text-cyan-400 transition font-medium"
+            >
+              Paketleri İncele / Fiyatlandırma →
+            </Link>
+          </div>
         </div>
       </div>
 
