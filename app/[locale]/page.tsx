@@ -11,36 +11,36 @@ const SLIDES = [
     badge: "AI Ritim Motoru",
     title: "Gününe Değil, Zihinsel Enerjine Göre Planla",
     desc: "OmniSync, gün içindeki odak zirvelerini ve enerji düşüşlerini analiz eder. Ağır görevleri en verimli saatlerine otomatik yerleştirir.",
-    accent: "border-cyan-500/40 text-cyan-300",
+    accent: "border-cyan-500/30 text-cyan-300",
     image:
-      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1600&q=85",
   },
   {
     icon: "🌙",
     badge: "Sirkadiyen Denge",
     title: "Uyku & Kafein Ritmini Koru",
     desc: "Hedef uyku sürene göre kafein kesme limitini otomatik hesaplar, tükenmişliği (burnout) daha başlamadan önler.",
-    accent: "border-indigo-500/40 text-indigo-300",
+    accent: "border-indigo-500/30 text-indigo-300",
     image:
-      "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1600&q=85",
   },
   {
     icon: "⌚",
     badge: "Biyometri & Odak",
     title: "Gerçek Verilerle Performansını İzle",
     desc: "Günlük tamamlama oranları, AI odak puanları ve giyilebilir cihaz uyumuyla kendini her gün daha yakından tanı.",
-    accent: "border-emerald-500/40 text-emerald-300",
+    accent: "border-emerald-500/30 text-emerald-300",
     image:
-      "https://images.unsplash.com/photo-1510017803434-a899398421b3?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1510017803434-a899398421b3?auto=format&fit=crop&w=1600&q=85",
   },
   {
     icon: "👥",
     badge: "Social Party",
     title: "Arkadaşlarınla Aynı Anda Odaklan",
     desc: "10 kişilik canlı odak odalarında arkadaşlarının anlık durumunu gör, birlikte disiplin kazan ve hedeflerini tuttur.",
-    accent: "border-amber-500/40 text-amber-300",
+    accent: "border-amber-500/30 text-amber-300",
     image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1600&q=85",
   },
 ];
 
@@ -62,7 +62,7 @@ export default function LoginPage() {
     if (!showShowcase) return;
     const timer = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 4500);
+    }, 5000);
     return () => clearInterval(timer);
   }, [showShowcase]);
 
@@ -229,59 +229,67 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* TANITIM SLAYT GÖSTERİSİ MODALI */}
+      {/* TANITIM SLAYT GÖSTERİSİ MODALI (TAM EKRAN PÜRÜZSÜZ ARKA PLAN) */}
       {showShowcase && (
         <div
           onClick={() => setShowShowcase(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950 overflow-hidden"
         >
+          {/* TAM EKRAN CROSS-FADE ARKA PLAN GÖRSELLERİ */}
+          {SLIDES.map((slide, i) => (
+            <img
+              key={slide.badge}
+              src={slide.image}
+              alt={slide.title}
+              className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
+                i === slideIndex
+                  ? "opacity-45 scale-105"
+                  : "opacity-0 scale-100 pointer-events-none"
+              }`}
+            />
+          ))}
+
+          {/* Gözü yormayan sinematik koyu katman */}
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/55 to-slate-950/85 backdrop-blur-[2px]" />
+
+          {/* ÖN PLAN BUZLU CAM KART */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl relative space-y-5"
+            className="w-full max-w-md bg-slate-950/60 backdrop-blur-xl border border-white/15 rounded-3xl p-7 shadow-2xl relative z-10 space-y-6"
           >
             <button
               type="button"
               onClick={() => setShowShowcase(false)}
-              className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-slate-950/80 backdrop-blur border border-white/15 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white flex items-center justify-center cursor-pointer transition"
             >
               ✕
             </button>
 
-            <div
-              className={`relative overflow-hidden rounded-2xl border min-h-[270px] flex flex-col justify-end p-6 text-center transition-all duration-500 ${currentSlide.accent}`}
-            >
-              {/* Arka plan görseli */}
-              <img
-                src={currentSlide.image}
-                alt={currentSlide.title}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 scale-105"
-              />
-              {/* Okunabilirlik için yumuşak koyu geçiş */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/25" />
-
-              {/* Ön plan içeriği */}
-              <div className="relative z-10 space-y-3">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-950/75 backdrop-blur-md border border-white/15 flex items-center justify-center text-3xl shadow-xl">
-                  {currentSlide.icon}
-                </div>
-                <span className="inline-block px-3 py-1 rounded-full bg-slate-950/70 backdrop-blur border border-white/15 text-[10px] font-bold uppercase tracking-widest">
+            <div className="text-center space-y-4 pt-2 min-h-[210px] flex flex-col justify-center">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-900/70 border border-white/15 flex items-center justify-center text-3xl shadow-xl">
+                {currentSlide.icon}
+              </div>
+              <div>
+                <span
+                  className={`inline-block px-3.5 py-1 rounded-full bg-slate-900/70 border text-[10px] font-bold uppercase tracking-widest ${currentSlide.accent}`}
+                >
                   {currentSlide.badge}
                 </span>
-                <h2 className="text-xl font-black text-white leading-snug drop-shadow">
-                  {currentSlide.title}
-                </h2>
-                <p className="text-xs text-slate-200 leading-relaxed drop-shadow">
-                  {currentSlide.desc}
-                </p>
               </div>
+              <h2 className="text-2xl font-black text-white leading-snug tracking-tight">
+                {currentSlide.title}
+              </h2>
+              <p className="text-sm text-slate-200/90 leading-relaxed">
+                {currentSlide.desc}
+              </p>
             </div>
 
             {/* Slayt Kontrolleri */}
-            <div className="flex items-center justify-between px-1">
+            <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
                 onClick={() => setSlideIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
-                className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition cursor-pointer"
               >
                 ← Geri
               </button>
@@ -292,8 +300,8 @@ export default function LoginPage() {
                     key={i}
                     type="button"
                     onClick={() => setSlideIndex(i)}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      i === slideIndex ? "w-6 bg-cyan-400" : "w-2 bg-slate-700 hover:bg-slate-600"
+                    className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                      i === slideIndex ? "w-7 bg-cyan-400" : "w-1.5 bg-white/25 hover:bg-white/50"
                     }`}
                   />
                 ))}
@@ -302,7 +310,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setSlideIndex((prev) => (prev + 1) % SLIDES.length)}
-                className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition cursor-pointer"
               >
                 İleri →
               </button>
@@ -311,14 +319,14 @@ export default function LoginPage() {
             <div className="flex gap-3 pt-1">
               <Link
                 href={`/${locale}/signup`}
-                className="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold rounded-xl text-xs text-center shadow-lg shadow-cyan-500/20 transition"
+                className="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold rounded-xl text-xs text-center shadow-lg shadow-cyan-500/25 transition"
               >
                 Hemen Başla →
               </Link>
               <button
                 type="button"
                 onClick={() => setShowShowcase(false)}
-                className="px-4 py-3 bg-slate-950 border border-slate-800 hover:border-slate-600 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer"
+                className="px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold rounded-xl text-xs transition cursor-pointer"
               >
                 Girişe Dön
               </button>
