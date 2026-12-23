@@ -152,11 +152,21 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-xs text-slate-400">
-          Hesabınız yok mu?{" "}
-          <Link href={`/${locale}/signup`} className="text-cyan-400 hover:underline font-medium">
-            Kayıt Ol
-          </Link>
+        <div className="mt-6 text-center text-xs text-slate-400 space-y-2">
+          <div>
+            Hesabınız yok mu?{" "}
+            <Link href={`/${locale}/signup`} className="text-cyan-400 hover:underline font-medium">
+              Kayıt Ol
+            </Link>
+          </div>
+          <div className="pt-2 border-t border-slate-800/80">
+            <Link
+              href={`/${locale}/pricing`}
+              className="text-slate-400 hover:text-cyan-400 transition font-medium"
+            >
+              Paketleri İncele / Fiyatlandırma →
+            </Link>
+          </div>
         </div>
       </div>
     </div>
