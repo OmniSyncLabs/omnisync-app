@@ -1869,7 +1869,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         )}
 
 
-        {activeTab === "group" && (
+                {activeTab === "group" && (
           <div className="space-y-6">
             <div className="p-6 bg-slate-900/80 border border-purple-500/30 rounded-2xl shadow-xl relative overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -1885,14 +1885,14 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                     onClick={() => setShowUpgradeModal(true)}
                     className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-500/20 hover:opacity-90 transition cursor-pointer"
                   >
-                    Get Plus Membership
+                    {t.getPlus}
                   </button>
                 )}
               </div>
 
               <div className="relative">
-                {userPlan !== "plus" && (
-                  <div className="absolute inset-0 z-20 bg-slate-950/70 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center rounded-xl border border-purple-500/30">
+                {userPlan !== "plus" ? (
+                  <div className="bg-slate-950/70 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center rounded-xl border border-purple-500/30">
                     <div className="w-14 h-14 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-2xl mb-3 shadow-lg shadow-purple-500/20">
                       🔒
                     </div>
@@ -1905,39 +1905,145 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                       {t.getPlus}
                     </button>
                   </div>
-                )}
-                <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${userPlan !== "plus" ? "select-none filter blur-sm opacity-40 pointer-events-none" : ""}`}>
-                  {groupMembers.map((member) => (
-                    <div key={member.id} className="p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="relative">
-                          <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-white text-xs">
-                            {member.name.charAt(0)}
-                          </div>
-                          {member.online && (
-                            <div className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-950 absolute bottom-0 right-0" />
-                          )}
-                        </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-white">{member.name}</h4>
-                          <p className="text-[11px] text-cyan-400 font-medium mt-0.5">{member.status}</p>
-                        </div>
+                ) : !currentRoom ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Yeni Oda Oluştur */}
+                    <form onSubmit={handleCreateRoom} className="p-5 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
+                      <h4 className="text-sm font-bold text-white">
+                        {isTr ? "✨ Yeni Odak Odası Oluştur" : "✨ Create Focus Room"}
+                      </h4>
+                      <p className="text-[11px] text-slate-400">
+                        {isTr ? "Oluşturduğun davet kodunu arkadaşlarınla paylaş (max 10 kişi)." : "Share your invite code with up to 10 friends."}
+                      </p>
+                      <input
+                        type="text"
+                        maxLength={30}
+                        placeholder={isTr ? "Oda Adı (Örn: YKS Ekibi)" : "Room Name"}
+                        value={roomNameInput}
+                        onChange={(e) => setRoomNameInput(e.target.value)}
+                        className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={roomLoading}
+                        className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs rounded-xl cursor-pointer disabled:opacity-50"
+                      >
+                        {roomLoading ? "..." : isTr ? "Oda Oluştur" : "Create Room"}
+                      </button>
+                    </form>
+
+                    {/* Davet Kodu ile Katıl */}
+                    <form onSubmit={handleJoinRoom} className="p-5 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
+                      <h4 className="text-sm font-bold text-white">
+                        {isTr ? "🔑 Davet Kodu ile Katıl" : "🔑 Join with Invite Code"}
+                      </h4>
+                      <p className="text-[11px] text-slate-400">
+                        {isTr ? "Arkadaşının paylaştığı 6 haneli kodu gir." : "Enter the 6-character code shared by your friend."}
+                      </p>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        placeholder={isTr ? "ÖRN: AB12CD" : "E.G. AB12CD"}
+                        value={inviteCodeInput}
+                        onChange={(e) => setInviteCodeInput(e.target.value.toUpperCase())}
+                        className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white font-mono uppercase tracking-widest focus:outline-none focus:border-cyan-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={roomLoading}
+                        className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl cursor-pointer disabled:opacity-50"
+                      >
+                        {roomLoading ? "..." : isTr ? "Odaya Katıl" : "Join Room"}
+                      </button>
+                    </form>
+
+                    {roomError && (
+                      <p className="md:col-span-2 text-xs font-semibold text-red-400">{roomError}</p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Aktif Oda Başlığı */}
+                    <div className="p-4 bg-slate-950 border border-purple-500/30 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h4 className="text-sm font-bold text-white">{currentRoom.name}</h4>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          {isTr ? "Davet Kodu:" : "Invite Code:"}{" "}
+                          <span className="font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                            {currentRoom.invite_code}
+                          </span>
+                          <span className="ml-2 text-slate-500">({roomMembers.length}/10)</span>
+                        </p>
                       </div>
-                      <div className="text-right">
-                        <span className="text-[10px] bg-slate-900 text-slate-300 px-2 py-0.5 rounded border border-slate-800 block">
-                          Odak: {member.focus}
-                        </span>
-                        <span className="text-[10px] text-purple-400 font-mono block mt-1">
-                          {member.hrv}
-                        </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={fetchUserRoom}
+                          className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-400 text-xs font-bold rounded-lg cursor-pointer"
+                        >
+                          🔄 {isTr ? "Yenile" : "Refresh"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleLeaveRoom}
+                          className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold rounded-lg cursor-pointer"
+                        >
+                          {isTr ? "Ayrıl" : "Leave"}
+                        </button>
                       </div>
                     </div>
-                  ))}
-                </div>
+
+                    {/* Kendi Durumunu Güncelle */}
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        maxLength={40}
+                        placeholder={isTr ? "Şu an ne yapıyorsun?" : "What are you working on?"}
+                        value={myStatusInput}
+                        onChange={(e) => setMyStatusInput(e.target.value)}
+                        className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleUpdateMyStatus}
+                        disabled={roomLoading}
+                        className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap"
+                      >
+                        {isTr ? "Durumu Güncelle" : "Update Status"}
+                      </button>
+                    </div>
+
+                    {/* Üye Listesi */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {roomMembers.map((member) => (
+                        <div key={member.id} className="p-4 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-white text-xs shrink-0">
+                              {(member.display_name || "?").charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="text-xs font-bold text-white truncate">{member.display_name}</h4>
+                              <p className="text-[11px] text-cyan-400 font-medium mt-0.5 truncate">{member.status}</p>
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-[10px] bg-slate-900 text-slate-300 px-2 py-0.5 rounded border border-slate-800 block">
+                              {member.focus_level}
+                            </span>
+                            <span className="text-[10px] text-purple-400 font-mono block mt-1">
+                              {member.hrv}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         )}
+
 
         {activeTab === "settings" && (
           <div className="space-y-8 max-w-4xl">
