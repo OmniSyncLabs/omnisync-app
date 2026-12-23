@@ -232,10 +232,11 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const applyUserData = (user: any) => {
-      if (!user.user_metadata?.onboarding_completed) {
-        router.replace(`/${locale}/onboarding`);
-        return;
-      }
+      if (user.user_metadata?.onboarding_completed === false) {
+  router.replace(`/${locale}/onboarding`);
+  return;
+}
+
 
       const fullName = (user.user_metadata?.full_name || "Kullanıcı").slice(0, 35);
       setUserName(fullName);
