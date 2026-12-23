@@ -509,21 +509,16 @@ export default function DashboardPage() {
       }
     };
 
-    const loadInitialUser = async () => {
+        const loadInitialUser = async () => {
       setLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
 
-      if (session?.user) {
-        applyUserData(session.user);
-      } else {
-        const localName = (localStorage.getItem("omni_user_name") || "Kullanıcı").slice(0, 35);
-        setUserName(localName);
-        setUserEmail(localStorage.getItem("omni_user_email") || "demo@example.com");
-        setUserPlan(localStorage.getItem("omni_user_plan") || "free");
-        setUserAvatar(localStorage.getItem("omni_user_avatar") || "");
-        const savedHabits = localStorage.getItem("omni_habits_dashboard");
-        if (savedHabits) setHabits(JSON.parse(savedHabits));
+      if (!session?.user) {
+        router.replace(`/${locale}`);
+        return;
       }
+
+      applyUserData(session.user);
 
       if (typeof window !== "undefined" && window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -532,6 +527,18 @@ export default function DashboardPage() {
       setIsHabitsLoaded(true);
       setLoading(false);
     };
+
+    loadInitialUser();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        router.replace(`/${locale}`);
+        return;
+      }
+      applyUserData(session.user);
+      setLoading(false);
+    });
+
 
     loadInitialUser();
 
