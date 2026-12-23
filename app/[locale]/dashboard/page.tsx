@@ -2774,7 +2774,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         </div>
       )}
 
-      {showUpgradeModal && (
+            {showUpgradeModal && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
             <button
@@ -2783,49 +2783,93 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
             >
               ✕
             </button>
-            <h3 className="text-xl font-bold text-white mb-2 text-center">Upgrade Your Membership</h3>
-            <p className="text-xs text-slate-400 text-center mb-6">Unlock Bio-Sync, Burnout Early Warning & Unlimited AI Routine Advisor.</p>
+            <h3 className="text-xl font-bold text-white mb-2 text-center">
+              {isTr ? "Üyeliğini Yükselt" : "Upgrade Your Membership"}
+            </h3>
+            <p className="text-xs text-slate-400 text-center mb-6">
+              {isTr
+                ? "Bio-Sync, Tükenmişlik Erken Uyarı ve Sınırsız AI Rutin Danışmanı özelliklerini aç."
+                : "Unlock Bio-Sync, Burnout Early Warning & Unlimited AI Routine Advisor."}
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              <div className="p-4 bg-slate-950 border border-cyan-500/50 rounded-xl flex flex-col justify-between">
+              <div
+                className={`p-4 bg-slate-950 border rounded-xl flex flex-col justify-between ${
+                  userPlan === "pro" ? "border-cyan-400" : "border-cyan-500/50"
+                }`}
+              >
                 <div>
-                  <h4 className="font-bold text-cyan-400 text-sm">PRO ($5/mo)</h4>
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-bold text-cyan-400 text-sm">PRO ($5/mo)</h4>
+                    {userPlan === "pro" && (
+                      <span className="text-[10px] font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 px-2 py-0.5 rounded-full">
+                        {t.activePlan}
+                      </span>
+                    )}
+                  </div>
                   <ul className="text-[11px] text-slate-300 space-y-1 my-3">
-                    <li>✓ Günlük 10 Etkinlik</li>
-                    <li>✓ Burnout Warning System</li>
+                    <li>✓ {isTr ? "Günlük 10 Etkinlik" : "Up to 10 Daily Events"}</li>
+                    <li>✓ {isTr ? "Tükenmişlik Uyarı Sistemi" : "Burnout Warning System"}</li>
                   </ul>
                 </div>
                 <button
+                  disabled={userPlan === "pro"}
                   onClick={() => handleChangePlan("pro")}
-                  className="w-full py-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold rounded-lg text-xs cursor-pointer"
+                  className="w-full py-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold rounded-lg text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Start 7-Day Trial
+                  {userPlan === "pro"
+                    ? t.activePlan
+                    : isTr
+                    ? "7 Günlük Denemeyi Başlat"
+                    : "Start 7-Day Trial"}
                 </button>
               </div>
-              <div className="p-4 bg-slate-950 border border-purple-500/50 rounded-xl flex flex-col justify-between">
+              <div
+                className={`p-4 bg-slate-950 border rounded-xl flex flex-col justify-between ${
+                  userPlan === "plus" ? "border-purple-400" : "border-purple-500/50"
+                }`}
+              >
                 <div>
-                  <h4 className="font-bold text-purple-400 text-sm">PLUS ($8/mo)</h4>
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-bold text-purple-400 text-sm">PLUS ($8/mo)</h4>
+                    {userPlan === "plus" && (
+                      <span className="text-[10px] font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30 px-2 py-0.5 rounded-full">
+                        {t.activePlan}
+                      </span>
+                    )}
+                  </div>
                   <ul className="text-[11px] text-slate-300 space-y-1 my-3">
-                    <li>✓ Günlük 25 Etkinlik</li>
-                    <li>✓ Social Party Rooms</li>
+                    <li>✓ {isTr ? "Günlük 25 Etkinlik" : "Up to 25 Daily Events"}</li>
+                    <li>✓ {isTr ? "Social Party Odaları" : "Social Party Rooms"}</li>
                   </ul>
                 </div>
                 <button
+                  disabled={userPlan === "plus"}
                   onClick={() => handleChangePlan("plus")}
-                  className="w-full py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg text-xs cursor-pointer"
+                  className="w-full py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Get Plus
+                  {userPlan === "plus" ? t.activePlan : isTr ? "Plus'a Geç" : "Get Plus"}
                 </button>
               </div>
             </div>
-            <button
-              onClick={() => handleChangePlan("free")}
-              className="w-full text-center text-xs text-slate-500 hover:text-slate-300 cursor-pointer"
-            >
-              Continue with Basic ($0) Plan
-            </button>
+            {(userPlan === "free" || userPlan === "basic") ? (
+              <button
+                onClick={() => setShowUpgradeModal(false)}
+                className="w-full text-center text-xs text-slate-500 hover:text-slate-300 cursor-pointer"
+              >
+                {isTr ? "Basic ($0) Planı ile devam et" : "Continue with Basic ($0) Plan"}
+              </button>
+            ) : (
+              <button
+                onClick={() => handleChangePlan("free")}
+                className="w-full text-center text-xs text-slate-500 hover:text-red-400 cursor-pointer"
+              >
+                {isTr ? "Basic ($0) Planına Düşür" : "Downgrade to Basic ($0) Plan"}
+              </button>
+            )}
           </div>
         </div>
       )}
+
     </div>
   );
 }
