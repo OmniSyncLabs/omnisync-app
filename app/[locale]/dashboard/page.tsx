@@ -146,6 +146,69 @@ export default function DashboardPage() {
   const [aiEvaluatedFocus, setAiEvaluatedFocus] = useState<number | null>(null);
   const [isAiEvaluating, setIsAiEvaluating] = useState<boolean>(false);
   const [hrvScore, setHrvScore] = useState<number>(68);
+    const [hrvHistory, setHrvHistory] = useState<
+    { date: string; label: string; bpm: number; hrvMs: number | null; count: number }[]
+  >([]);
+
+  // Kayıtlı HRV geçmişini yükle
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("omni_hrv_history") || "[]");
+      if (Array.isArray(saved)) setHrvHistory(saved);
+    } catch (err) {
+      console.error("HRV geçmişi yükleme hatası:", err);
+    }
+  }, []);
+
+  // Anlık bpm ve RR (ms) geldikçe bugünün ortalamasını kaydet
+  useEffect(() => {
+    if (!btConnected || !btLiveBpm) return;
+    const todayKey = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const dayLabel = new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US", {
+      weekday: "short",
+    });
+
+    setHrvHistory((prev) => {
+      const existingIndex = prev.findIndex((item) => item.date === todayKey);
+      let next = [...prev];
+
+      if (existingIndex >= 0) {
+        const cur = next[existingIndex];
+        const newCount = cur.count + 1;
+        const avgBpm = Math.round((cur.bpm * cur.count + btLiveBpm) / newCount);
+        const avgHrv =
+          btLiveHrv != null
+            ? Math.round(
+                (((cur.hrvMs ?? btLiveHrv) * cur.count) + btLiveHrv) / newCount
+              )
+            : cur.hrvMs;
+
+        next[existingIndex] = {
+          ...cur,
+          bpm: avgBpm,
+          hrvMs: avgHrv,
+          count: newCount,
+        };
+      } else {
+        next.push({
+          date: todayKey,
+          label: dayLabel,
+          bpm: btLiveBpm,
+          hrvMs: btLiveHrv ?? null,
+          count: 1,
+        });
+        // Son 7 günü tut
+        if (next.length > 7) next = next.slice(next.length - 7);
+      }
+
+      if (typeof window !== "undefined") {
+        localStorage.setItem("omni_hrv_history", JSON.stringify(next));
+      }
+      return next;
+    });
+  }, [btConnected, btLiveBpm, btLiveHrv, isTr]);
+
   const [btDeviceName, setBtDeviceName] = useState<string>("");
   const [btConnected, setBtConnected] = useState<boolean>(false);
   const [btConnecting, setBtConnecting] = useState<boolean>(false);
