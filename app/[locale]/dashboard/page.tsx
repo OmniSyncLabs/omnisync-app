@@ -1740,21 +1740,27 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
             
             <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl space-y-6">
               <h3 className="text-sm font-bold text-cyan-400 tracking-wider">{t.sec1Title}</h3>
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4 opacity-75">
                 <div className="min-w-0">
-                  <h4 className="text-sm font-bold text-white">{t.appleHealth}</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">{t.appleHealthSub}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-sm font-bold text-white">{t.appleHealth}</h4>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-bold shrink-0">
+                      {isTr ? "Yakında" : "Coming Soon"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {isTr
+                      ? "Mobil uygulama (iOS & Android) ile yakında aktif olacak."
+                      : "Available soon with the mobile app (iOS & Android)."}
+                  </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    const next = !healthSync;
-                    setHealthSync(next);
-                    saveSettings({ healthSync: next });
-                  }}
-                  className={`w-11 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${healthSync ? "bg-cyan-500" : "bg-slate-800"}`}
+                  disabled
+                  className="w-11 h-6 rounded-full relative p-1 shrink-0 bg-slate-800 cursor-not-allowed opacity-60"
+                  title={isTr ? "Mobil uygulama ile yakında" : "Coming soon with mobile app"}
                 >
-                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${healthSync ? "translate-x-5" : "translate-x-0"}`} />
+                  <div className="w-4 h-4 rounded-full bg-slate-400 translate-x-0" />
                 </button>
               </div>
               <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
@@ -1777,9 +1783,9 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
 
               {/* OTOMATİK CANLI CİHAZ DURUM KARTI */}
               <div className="pt-4 border-t border-slate-800/80">
-                <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start sm:items-center gap-3 min-w-0">
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg border shrink-0 ${
                           btConnected
@@ -1789,9 +1795,9 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                       >
                         ⌚
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-white truncate">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="text-xs font-bold text-white break-words">
                             {btConnected ? btDeviceName : isTr ? "Cihaz Bağlı Değil" : "No Device Connected"}
                           </h4>
                           {btConnected && (
@@ -1800,7 +1806,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                        <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
                           {btConnected
                             ? `${isTr ? "Anlık Veri:" : "Live Data:"} ${btLiveBpm ? `${btLiveBpm} bpm` : "--"}${
                                 btLiveHrv ? ` • RR: ${btLiveHrv} ms` : ""
@@ -1812,12 +1818,12 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
                       {btConnected ? (
                         <button
                           type="button"
                           onClick={btDemoActive ? handleToggleDemoPulse : handleDisconnectBluetooth}
-                          className="px-4 py-2 bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs rounded-xl transition cursor-pointer"
+                          className="w-full sm:w-auto px-4 py-2.5 bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs rounded-xl transition cursor-pointer whitespace-nowrap"
                         >
                           {isTr ? "Bağlantıyı Kes" : "Disconnect"}
                         </button>
@@ -1827,7 +1833,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                             type="button"
                             onClick={handleConnectBluetooth}
                             disabled={btConnecting}
-                            className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-cyan-500/20 disabled:opacity-50 cursor-pointer"
+                            className="flex-1 sm:flex-none px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-cyan-500/20 disabled:opacity-50 cursor-pointer whitespace-nowrap"
                           >
                             {btConnecting
                               ? isTr
@@ -1840,7 +1846,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                           <button
                             type="button"
                             onClick={handleToggleDemoPulse}
-                            className="px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-xs rounded-xl transition cursor-pointer"
+                            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-xs rounded-xl transition cursor-pointer whitespace-nowrap shrink-0"
                           >
                             🧪 Demo
                           </button>
