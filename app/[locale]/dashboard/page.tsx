@@ -41,7 +41,7 @@ export default function DashboardPage() {
     autoFocus: isTr ? "Otomatik Odak Modu Senkronizasyonu" : "Auto Focus Mode Sync",
     autoFocusSub: isTr ? "Rahatsız Etmeyin modunu odak saatleriyle eşitle" : "Sync Do Not Disturb with focus windows",
     wearableTitle: isTr ? "Birincil Giyilebilir Cihaz" : "Primary Wearable Device",
-    swipeScroll: isTr ? "Seçmek için kaydırın veya seçin" : "Swipe, drag or scroll to choose",
+    swipeScroll: isTr ? "Seçmek için kaydırın veya tıklayın" : "Scroll or tap to choose",
     sec2Title: isTr ? "02 Sirkadiyen Ritim & Rutin Tercihleri" : "02 Circadian & Routine Preferences",
     sleepTargetTitle: isTr ? "Hedef Uyku Süresi" : "Sleep Target Hours",
     caffeineTitle: isTr ? "Kafein Kesme Limiti (Uykudan Önce)" : "Caffeine Cutoff Buffer",
@@ -79,6 +79,19 @@ export default function DashboardPage() {
     plusF4: isTr ? "Öncelikli Sesli AI Danışmanı" : "Priority Voice Chat AI Consultant",
     plusF5: isTr ? "Dışa aktarılabilir HRV & Sağlık PDF Raporları" : "Exportable HRV & Health PDF Reports",
   };
+
+  const wearableOptions = [
+    { value: "No wearable", label: isTr ? "Cihaz Yok (No wearable)" : "No wearable" },
+    { value: "Apple Watch Series 9", label: "Apple Watch Series 9" },
+    { value: "Apple Watch Ultra 2", label: "Apple Watch Ultra 2" },
+    { value: "Google Pixel Watch 2", label: "Google Pixel Watch 2" },
+    { value: "Samsung Galaxy Watch 6", label: "Samsung Galaxy Watch 6" },
+    { value: "Garmin Forerunner 965", label: "Garmin Forerunner 965" },
+    { value: "WHOOP 4.0", label: "WHOOP 4.0" },
+    { value: "Oura Ring Gen 3", label: "Oura Ring Gen 3" },
+    { value: "Fitbit Charge 6", label: "Fitbit Charge 6" },
+    { value: "Amazfit T-Rex 2", label: "Amazfit T-Rex 2" },
+  ];
 
   const daysOfWeek = [
     { id: "Pzt", label: isTr ? "Pazartesi" : "Monday", short: isTr ? "Pzt" : "Mon" },
@@ -1624,34 +1637,44 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   <h4 className="text-sm font-bold text-white">{t.wearableTitle}</h4>
                   <span className="text-xs text-cyan-400 font-semibold">{wearableDevice}</span>
                 </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">
-                  <select
-                    value={wearableDevice}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setWearableDevice(val);
-                      saveSettings({ wearableDevice: val });
-                    }}
-                    className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+
+                <div className="relative bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+                  <div className="pointer-events-none absolute top-0 left-0 right-0 h-5 bg-gradient-to-b from-slate-950 to-transparent z-10" />
+                  <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-5 bg-gradient-to-t from-slate-950 to-transparent z-10" />
+
+                  <div
+                    className="max-h-40 overflow-y-auto snap-y snap-mandatory scroll-smooth overscroll-contain py-2 px-2 space-y-1"
+                    style={{ WebkitOverflowScrolling: "touch" }}
                   >
-                    <option value="No wearable" className="bg-slate-900 text-white">No wearable (Cihaz Yok)</option>
-                    <option value="Apple Watch Series 9" className="bg-slate-900 text-white">Apple Watch Series 9</option>
-                    <option value="Apple Watch Ultra 2" className="bg-slate-900 text-white">Apple Watch Ultra 2</option>
-                    <option value="Google Pixel Watch 2" className="bg-slate-900 text-white">Google Pixel Watch 2</option>
-                    <option value="Samsung Galaxy Watch 6" className="bg-slate-900 text-white">Samsung Galaxy Watch 6</option>
-                    <option value="Garmin Forerunner 965" className="bg-slate-900 text-white">Garmin Forerunner 965</option>
-                    <option value="WHOOP 4.0" className="bg-slate-900 text-white">WHOOP 4.0</option>
-                    <option value="Oura Ring Gen 3" className="bg-slate-900 text-white">Oura Ring Gen 3</option>
-                    <option value="Fitbit Charge 6" className="bg-slate-900 text-white">Fitbit Charge 6</option>
-                    <option value="Amazfit T-Rex 2" className="bg-slate-900 text-white">Amazfit T-Rex 2</option>
-                  </select>
-                  <p className="text-[10px] text-slate-500 mt-2">{t.swipeScroll}</p>
+                    {wearableOptions.map((opt) => {
+                      const isSelected = wearableDevice === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setWearableDevice(opt.value);
+                            saveSettings({ wearableDevice: opt.value });
+                          }}
+                          className={`w-full snap-center py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                            isSelected
+                              ? "bg-cyan-500/15 text-cyan-400 border border-cyan-500/40 shadow-sm"
+                              : "text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent"
+                          }`}
+                        >
+                          <span className="truncate">{opt.label}</span>
+                          {isSelected && <span className="text-cyan-400 text-[11px] shrink-0">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+                <p className="text-[10px] text-slate-500 mt-2 text-center">{t.swipeScroll}</p>
               </div>
             </div>
 
             <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl">
-                            <button
+              <button
                 type="button"
                 onClick={() => setIsCircadianOpen(!isCircadianOpen)}
                 className="w-full flex items-center justify-between gap-3 cursor-pointer text-left group"
@@ -1688,7 +1711,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </svg>
                 </div>
               </button>
-
 
               {isCircadianOpen && (
                 <div className="space-y-6 mt-6 pt-5 border-t border-slate-800/80">
