@@ -40,8 +40,6 @@ export default function DashboardPage() {
     appleHealthSub: isTr ? "Aktif Sağlık verisi senkronize ediliyor" : "Active Health sync enabled",
     autoFocus: isTr ? "Otomatik Odak Modu Senkronizasyonu" : "Auto Focus Mode Sync",
     autoFocusSub: isTr ? "Rahatsız Etmeyin modunu odak saatleriyle eşitle" : "Sync Do Not Disturb with focus windows",
-    wearableTitle: isTr ? "Birincil Giyilebilir Cihaz" : "Primary Wearable Device",
-    swipeScroll: isTr ? "Seçmek için kaydırın veya tıklayın" : "Scroll or tap to choose",
     sec2Title: isTr ? "02 Sirkadiyen Ritim & Rutin Tercihleri" : "02 Circadian & Routine Preferences",
     sleepTargetTitle: isTr ? "Hedef Uyku Süresi" : "Sleep Target Hours",
     caffeineTitle: isTr ? "Kafein Kesme Limiti (Uykudan Önce)" : "Caffeine Cutoff Buffer",
@@ -79,19 +77,6 @@ export default function DashboardPage() {
     plusF4: isTr ? "Öncelikli Sesli AI Danışmanı" : "Priority Voice Chat AI Consultant",
     plusF5: isTr ? "Dışa aktarılabilir HRV & Sağlık PDF Raporları" : "Exportable HRV & Health PDF Reports",
   };
-
-  const wearableOptions = [
-    { value: "No wearable", label: isTr ? "Cihaz Yok (No wearable)" : "No wearable" },
-    { value: "Apple Watch Series 9", label: "Apple Watch Series 9" },
-    { value: "Apple Watch Ultra 2", label: "Apple Watch Ultra 2" },
-    { value: "Google Pixel Watch 2", label: "Google Pixel Watch 2" },
-    { value: "Samsung Galaxy Watch 6", label: "Samsung Galaxy Watch 6" },
-    { value: "Garmin Forerunner 965", label: "Garmin Forerunner 965" },
-    { value: "WHOOP 4.0", label: "WHOOP 4.0" },
-    { value: "Oura Ring Gen 3", label: "Oura Ring Gen 3" },
-    { value: "Fitbit Charge 6", label: "Fitbit Charge 6" },
-    { value: "Amazfit T-Rex 2", label: "Amazfit T-Rex 2" },
-  ];
 
   const daysOfWeek = [
     { id: "Pzt", label: isTr ? "Pazartesi" : "Monday", short: isTr ? "Pzt" : "Mon" },
@@ -160,7 +145,7 @@ export default function DashboardPage() {
 
   const [aiEvaluatedFocus, setAiEvaluatedFocus] = useState<number | null>(null);
   const [isAiEvaluating, setIsAiEvaluating] = useState<boolean>(false);
-    const [hrvScore, setHrvScore] = useState<number>(68);
+  const [hrvScore, setHrvScore] = useState<number>(68);
   const [btDeviceName, setBtDeviceName] = useState<string>("");
   const [btConnected, setBtConnected] = useState<boolean>(false);
   const [btConnecting, setBtConnecting] = useState<boolean>(false);
@@ -168,6 +153,37 @@ export default function DashboardPage() {
   const [btLiveHrv, setBtLiveHrv] = useState<number | null>(null);
   const [btError, setBtError] = useState<string>("");
   const [btDeviceRef, setBtDeviceRef] = useState<any>(null);
+  const [btDemoActive, setBtDemoActive] = useState<boolean>(false);
+  const btDemoTimerRef = useState<{ id: any }>({ id: null })[0];
+
+  const handleToggleDemoPulse = () => {
+    if (btDemoActive) {
+      if (btDemoTimerRef.id) clearInterval(btDemoTimerRef.id);
+      btDemoTimerRef.id = null;
+      setBtDemoActive(false);
+      setBtConnected(false);
+      setBtLiveBpm(null);
+      setBtLiveHrv(null);
+      setBtDeviceName("");
+      return;
+    }
+
+    setBtError("");
+    setBtDemoActive(true);
+    setBtConnected(true);
+    setBtDeviceName("OmniSync Demo Sensor");
+    setBtLiveBpm(72);
+    setBtLiveHrv(833);
+    setHrvScore(72);
+
+    btDemoTimerRef.id = setInterval(() => {
+      const nextBpm = Math.floor(64 + Math.random() * 18); // 64 - 81 BPM
+      const nextRr = Math.round(60000 / nextBpm); // ms
+      setBtLiveBpm(nextBpm);
+      setBtLiveHrv(nextRr);
+      setHrvScore(nextBpm);
+    }, 1500);
+  };
 
   const handleConnectBluetooth = async () => {
     setBtError("");
@@ -236,6 +252,7 @@ export default function DashboardPage() {
       setBtDeviceRef(device);
       setBtDeviceName(device.name || "Bluetooth Wearable");
       setBtConnected(true);
+      setBtDemoActive(false);
       if (wearableDevice === "No wearable") {
         setWearableDevice(device.name || "Bluetooth Wearable");
         saveSettings({ wearableDevice: device.name || "Bluetooth Wearable" });
@@ -261,13 +278,17 @@ export default function DashboardPage() {
     } catch (err) {
       console.error("Bluetooth disconnect error:", err);
     }
+    if (btDemoTimerRef.id) {
+      clearInterval(btDemoTimerRef.id);
+      btDemoTimerRef.id = null;
+    }
+    setBtDemoActive(false);
     setBtConnected(false);
     setBtLiveBpm(null);
     setBtLiveHrv(null);
     setBtDeviceName("");
     setBtDeviceRef(null);
   };
-
 
   const [realtimeAiTip, setRealtimeAiTip] = useState<string>("");
   const [isTipLoading, setIsTipLoading] = useState<boolean>(false);
@@ -1083,7 +1104,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   <span>HRV Score (3-day)</span>
                   <span>❤️</span>
                 </div>
-                                {!btConnected && wearableDevice === "No wearable" ? (
+                {!btConnected && wearableDevice === "No wearable" ? (
                   <div className="mt-2 flex items-center gap-2 text-slate-500 text-xs font-bold italic">
                     🔒 Cihaz Bağlı Değil
                   </div>
@@ -1104,7 +1125,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                     RR-Interval: {btLiveHrv} ms
                   </p>
                 )}
-
               </div>
 
               <div className="p-5 bg-slate-900/80 border border-slate-800/80 rounded-2xl shadow-lg">
@@ -1559,20 +1579,20 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         {activeTab === "analytics" && (
           <div className="space-y-6">
             <div className="p-6 bg-slate-900/80 border border-slate-800/80 rounded-2xl shadow-lg relative overflow-hidden">
-              {wearableDevice === "No wearable" && (
+              {!btConnected && wearableDevice === "No wearable" && (
                 <div className="absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
                   <div className="w-14 h-14 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-2xl mb-3">
                     ⌚
                   </div>
                   <h4 className="text-base font-bold text-white mb-1">Giyilebilir Cihaz Bağlı Değil</h4>
                   <p className="text-xs text-slate-400 max-w-md mb-4">
-                    Biyometri & HRV Analizi grafik alanı en az 1 giyilebilir cihaz (Apple Watch, Oura, WHOOP vb.) sisteme tanımlandığında aktifleşir.
+                    Biyometri & HRV Analizi grafik alanı bir Bluetooth giyilebilir cihaz bağlandığında aktifleşir.
                   </p>
                   <button
                     onClick={() => setActiveTab("settings")}
                     className="px-4 py-2 bg-cyan-500 text-slate-950 font-bold text-xs rounded-xl cursor-pointer"
                   >
-                    Ayarlardan Cihaz Ekle →
+                    Ayarlardan Cihaz Bağla →
                   </button>
                 </div>
               )}
@@ -1754,92 +1774,85 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   <div className={`w-4 h-4 rounded-full bg-white transition-transform ${autoFocusSync ? "translate-x-5" : "translate-x-0"}`} />
                 </button>
               </div>
+
+              {/* OTOMATİK CANLI CİHAZ DURUM KARTI */}
               <div className="pt-4 border-t border-slate-800/80">
-                <div className="flex justify-between items-center mb-3">
-                  <h4 className="text-sm font-bold text-white">{t.wearableTitle}</h4>
-                  <span className="text-xs text-cyan-400 font-semibold">{wearableDevice}</span>
-                </div>
-
-                <div className="relative bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
-                  <div className="pointer-events-none absolute top-0 left-0 right-0 h-5 bg-gradient-to-b from-slate-950 to-transparent z-10" />
-                  <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-5 bg-gradient-to-t from-slate-950 to-transparent z-10" />
-
-                  <div
-                    className="max-h-40 overflow-y-auto snap-y snap-mandatory scroll-smooth overscroll-contain py-2 px-2 space-y-1"
-                    style={{ WebkitOverflowScrolling: "touch" }}
-                  >
-                    {wearableOptions.map((opt) => {
-                      const isSelected = wearableDevice === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => {
-                            setWearableDevice(opt.value);
-                            saveSettings({ wearableDevice: opt.value });
-                          }}
-                          className={`w-full snap-center py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                            isSelected
-                              ? "bg-cyan-500/15 text-cyan-400 border border-cyan-500/40 shadow-sm"
-                              : "text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent"
-                          }`}
-                        >
-                          <span className="truncate">{opt.label}</span>
-                          {isSelected && <span className="text-cyan-400 text-[11px] shrink-0">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-2 text-center">{t.swipeScroll}</p>
-                                {/* GERÇEK ZAMANLI WEB BLUETOOTH BAĞLANTISI */}
-                <div className="mt-4 p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
+                <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h5 className="text-xs font-bold text-white flex items-center gap-2">
-                        <span>📶</span>
-                        <span>{isTr ? "Canlı Bluetooth Nabız / HRV Bağlantısı" : "Live Bluetooth Heart Rate / HRV"}</span>
-                      </h5>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        {btConnected
-                          ? `${isTr ? "Bağlı Cihaz:" : "Connected:"} ${btDeviceName}${btLiveBpm ? ` • ${btLiveBpm} bpm` : ""}`
-                          : isTr
-                          ? "Garmin, Polar, WHOOP veya standart Bluetooth nabız bandına tarayıcıdan direkt bağlan."
-                          : "Connect directly to Garmin, Polar, WHOOP, or any BLE heart rate monitor."}
-                      </p>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg border shrink-0 ${
+                          btConnected
+                            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                            : "bg-slate-900 border-slate-800 text-slate-500"
+                        }`}
+                      >
+                        ⌚
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-xs font-bold text-white truncate">
+                            {btConnected ? btDeviceName : isTr ? "Cihaz Bağlı Değil" : "No Device Connected"}
+                          </h4>
+                          {btConnected && (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold animate-pulse shrink-0">
+                              ● {isTr ? "Canlı" : "Live"}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                          {btConnected
+                            ? `${isTr ? "Anlık Veri:" : "Live Data:"} ${btLiveBpm ? `${btLiveBpm} bpm` : "--"}${
+                                btLiveHrv ? ` • RR: ${btLiveHrv} ms` : ""
+                              }`
+                            : isTr
+                            ? "Saat, yüzük veya nabız bandı bağlandığında modeli burada otomatik görünür."
+                            : "Device model appears automatically once paired via Bluetooth."}
+                        </p>
+                      </div>
                     </div>
 
-                    {btConnected ? (
-                      <button
-                        type="button"
-                        onClick={handleDisconnectBluetooth}
-                        className="px-4 py-2 bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs rounded-xl transition cursor-pointer shrink-0"
-                      >
-                        {isTr ? "Bağlantıyı Kes" : "Disconnect"}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleConnectBluetooth}
-                        disabled={btConnecting}
-                        className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-cyan-500/20 disabled:opacity-50 cursor-pointer shrink-0"
-                      >
-                        {btConnecting
-                          ? isTr
-                            ? "Aranıyor..."
-                            : "Scanning..."
-                          : isTr
-                          ? "Bluetooth ile Bağlan"
-                          : "Connect via Bluetooth"}
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {btConnected ? (
+                        <button
+                          type="button"
+                          onClick={btDemoActive ? handleToggleDemoPulse : handleDisconnectBluetooth}
+                          className="px-4 py-2 bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs rounded-xl transition cursor-pointer"
+                        >
+                          {isTr ? "Bağlantıyı Kes" : "Disconnect"}
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={handleConnectBluetooth}
+                            disabled={btConnecting}
+                            className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-cyan-500/20 disabled:opacity-50 cursor-pointer"
+                          >
+                            {btConnecting
+                              ? isTr
+                                ? "Aranıyor..."
+                                : "Scanning..."
+                              : isTr
+                              ? "Bluetooth ile Bağla"
+                              : "Connect via Bluetooth"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleToggleDemoPulse}
+                            className="px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-xs rounded-xl transition cursor-pointer"
+                          >
+                            🧪 Demo
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   {btError && (
                     <p className="text-[11px] text-amber-400 font-medium">{btError}</p>
                   )}
                 </div>
-
               </div>
             </div>
 
