@@ -141,6 +141,9 @@ export default function DashboardPage() {
   const [openSettingPanel, setOpenSettingPanel] = useState<"notifications" | "privacy" | "support" | null>(null);
   const [isCircadianOpen, setIsCircadianOpen] = useState<boolean>(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
+  const [showDowngradeModal, setShowDowngradeModal] = useState<boolean>(false);
+  const [downgradeReason, setDowngradeReason] = useState<string>("");
+  const [downgradeNote, setDowngradeNote] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"overview" | "habits" | "analytics" | "group" | "settings">("overview");
 
   const [aiEvaluatedFocus, setAiEvaluatedFocus] = useState<number | null>(null);
@@ -509,7 +512,7 @@ export default function DashboardPage() {
       }
     };
 
-            const loadInitialUser = async () => {
+    const loadInitialUser = async () => {
       setLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
 
@@ -538,7 +541,6 @@ export default function DashboardPage() {
       applyUserData(session.user);
       setLoading(false);
     });
-
 
     return () => {
       authListener?.subscription.unsubscribe();
@@ -905,6 +907,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         setUserPlan("free");
         localStorage.setItem("omni_user_plan", "free");
         setShowUpgradeModal(false);
+        setShowDowngradeModal(false);
         setUpdateMsg(isTr ? "Planınız FREE olarak güncellendi!" : "Plan updated to FREE!");
       } catch (e) {
         console.error("Plan güncelleme hatası:", e);
@@ -923,7 +926,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
       } else if (targetPlan === 'pro') {
         checkoutUrl = isAnnual 
           ? 'https://omnisync-app.lemonsqueezy.com/checkout/buy/35c297b5-7c8a-41ee-a663-f566dae85e2a' 
-          : 'https://omnisync-app.lemonsqueezy.com/checkout/buy/0e12cb09-c14a-4cdd-aa67-c9bd6f6917';
+          : 'https://omnisync-app.lemonsqueezy.com/checkout/buy/50224d23-6e41-4fdd-aa5a-7e8941f7c220';
       }
 
       if (user) {
@@ -934,7 +937,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
       }
       window.location.href = checkoutUrl;
     } catch (error) {
-      window.location.href = 'https://omnisync-app.lemonsqueezy.com/checkout/buy/0e12cb09-c14a-4cdd-aa67-c9bd6f6917';
+      window.location.href = 'https://omnisync-app.lemonsqueezy.com/checkout/buy/50224d23-6e41-4fdd-aa5a-7e8941f7c220';
     }
   };
 
@@ -2648,6 +2651,32 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </button>
                 </div>
               </div>
+
+              {userPlan !== "free" && userPlan !== "basic" && (
+                <div className="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-300">
+                      {isTr ? "Planı Düşür veya İptal Et" : "Downgrade or Cancel Plan"}
+                    </h4>
+                    <p className="text-[11px] text-slate-500">
+                      {isTr
+                        ? "Mevcut ücretli planınızdan Basic ($0) planına geçmek için buradan işlem yapabilirsiniz."
+                        : "Switch from your current paid plan back to Basic ($0)."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDowngradeReason("");
+                      setDowngradeNote("");
+                      setShowDowngradeModal(true);
+                    }}
+                    className="px-4 py-2 bg-slate-950 hover:bg-red-500/10 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-400 text-xs font-bold rounded-xl transition cursor-pointer shrink-0"
+                  >
+                    {isTr ? "Basic Planına Düşür" : "Downgrade to Basic"}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -2772,7 +2801,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         </div>
       )}
 
-            {showUpgradeModal && (
+      {showUpgradeModal && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
             <button
@@ -2849,21 +2878,91 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                 </button>
               </div>
             </div>
-            {(userPlan === "free" || userPlan === "basic") ? (
-              <button
-                onClick={() => setShowUpgradeModal(false)}
-                className="w-full text-center text-xs text-slate-500 hover:text-slate-300 cursor-pointer"
+            <button
+              onClick={() => setShowUpgradeModal(false)}
+              className="w-full text-center text-xs text-slate-500 hover:text-slate-300 cursor-pointer"
+            >
+              {isTr ? "Kapat" : "Close"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showDowngradeModal && (
+        <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 relative">
+            <button
+              onClick={() => setShowDowngradeModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"
+            >
+              ✕
+            </button>
+
+            <div className="text-center space-y-2">
+              <div className="w-12 h-12 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl">
+                😔
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                {isTr ? "Ayrıldığını Görmek Üzücü" : "We're Sorry to See You Go"}
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {isTr
+                  ? `${userPlan.toUpperCase()} planındaki avantajlarını kaybedeceksin. OmniSync'i geliştirmemiz için neden plan düşürmek istediğini paylaşır mısın?`
+                  : `You'll lose access to your ${userPlan.toUpperCase()} perks. Could you tell us why you're downgrading?`}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-300 block">
+                {isTr ? "Neden ayrılmak istiyorsun?" : "Reason for downgrading"}
+              </label>
+              <select
+                value={downgradeReason}
+                onChange={(e) => setDowngradeReason(e.target.value)}
+                className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
               >
-                {isTr ? "Basic ($0) Planı ile devam et" : "Continue with Basic ($0) Plan"}
-              </button>
-            ) : (
+                <option value="">{isTr ? "Bir neden seç..." : "Select a reason..."}</option>
+                <option value="price">{isTr ? "Fiyat yüksek geldi" : "Too expensive"}</option>
+                <option value="usage">{isTr ? "Yeterince sık kullanmıyorum" : "Not using it enough"}</option>
+                <option value="features">{isTr ? "Beklediğim özellikler yok" : "Missing features I need"}</option>
+                <option value="bugs">{isTr ? "Teknik sorunlar yaşadım" : "Experienced technical issues"}</option>
+                <option value="other">{isTr ? "Diğer" : "Other"}</option>
+              </select>
+
+              <textarea
+                rows={3}
+                maxLength={250}
+                placeholder={
+                  isTr
+                    ? "İstersen bize kısa bir not bırak (isteğe bağlı)..."
+                    : "Leave us a short note (optional)..."
+                }
+                value={downgradeNote}
+                onChange={(e) => setDowngradeNote(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500 resize-none"
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <button
-                onClick={() => handleChangePlan("free")}
-                className="w-full text-center text-xs text-slate-500 hover:text-red-400 cursor-pointer"
+                type="button"
+                onClick={() => setShowDowngradeModal(false)}
+                className="flex-1 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl cursor-pointer transition"
               >
-                {isTr ? "Basic ($0) Planına Düşür" : "Downgrade to Basic ($0) Plan"}
+                {isTr ? "Planımda Kal" : "Keep My Plan"}
               </button>
-            )}
+              <button
+                type="button"
+                disabled={!downgradeReason}
+                onClick={async () => {
+                  await handleChangePlan("free");
+                  setShowDowngradeModal(false);
+                }}
+                className="flex-1 py-2.5 bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs rounded-xl cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {isTr ? "Onayla ve Basic'e Geç" : "Confirm Downgrade"}
+              </button>
+            </div>
           </div>
         </div>
       )}
