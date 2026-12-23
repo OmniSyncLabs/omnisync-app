@@ -11,28 +11,36 @@ const SLIDES = [
     badge: "AI Ritim Motoru",
     title: "Gününe Değil, Zihinsel Enerjine Göre Planla",
     desc: "OmniSync, gün içindeki odak zirvelerini ve enerji düşüşlerini analiz eder. Ağır görevleri en verimli saatlerine otomatik yerleştirir.",
-    accent: "from-cyan-500/20 to-blue-600/20 border-cyan-500/30 text-cyan-300",
+    accent: "border-cyan-500/40 text-cyan-300",
+    image:
+      "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=80",
   },
   {
     icon: "🌙",
     badge: "Sirkadiyen Denge",
     title: "Uyku & Kafein Ritmini Koru",
     desc: "Hedef uyku sürene göre kafein kesme limitini otomatik hesaplar, tükenmişliği (burnout) daha başlamadan önler.",
-    accent: "from-indigo-500/20 to-purple-600/20 border-indigo-500/30 text-indigo-300",
+    accent: "border-indigo-500/40 text-indigo-300",
+    image:
+      "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=900&q=80",
   },
   {
     icon: "⌚",
     badge: "Biyometri & Odak",
     title: "Gerçek Verilerle Performansını İzle",
     desc: "Günlük tamamlama oranları, AI odak puanları ve giyilebilir cihaz uyumuyla kendini her gün daha yakından tanı.",
-    accent: "from-emerald-500/20 to-cyan-600/20 border-emerald-500/30 text-emerald-300",
+    accent: "border-emerald-500/40 text-emerald-300",
+    image:
+      "https://images.unsplash.com/photo-1510017803434-a899398421b3?auto=format&fit=crop&w=900&q=80",
   },
   {
     icon: "👥",
     badge: "Social Party",
     title: "Arkadaşlarınla Aynı Anda Odaklan",
     desc: "10 kişilik canlı odak odalarında arkadaşlarının anlık durumunu gör, birlikte disiplin kazan ve hedeflerini tuttur.",
-    accent: "from-amber-500/20 to-orange-600/20 border-amber-500/30 text-amber-300",
+    accent: "border-amber-500/40 text-amber-300",
+    image:
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
   },
 ];
 
@@ -229,29 +237,43 @@ export default function LoginPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl relative space-y-6"
+            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl relative space-y-5"
           >
             <button
               type="button"
               onClick={() => setShowShowcase(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-950 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition"
+              className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-slate-950/80 backdrop-blur border border-white/15 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition"
             >
               ✕
             </button>
 
-            <div className={`p-6 rounded-2xl bg-gradient-to-br border text-center space-y-4 transition-all duration-300 ${currentSlide.accent}`}>
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-950/70 border border-white/10 flex items-center justify-center text-3xl shadow-lg">
-                {currentSlide.icon}
+            <div
+              className={`relative overflow-hidden rounded-2xl border min-h-[270px] flex flex-col justify-end p-6 text-center transition-all duration-500 ${currentSlide.accent}`}
+            >
+              {/* Arka plan görseli */}
+              <img
+                src={currentSlide.image}
+                alt={currentSlide.title}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 scale-105"
+              />
+              {/* Okunabilirlik için yumuşak koyu geçiş */}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/25" />
+
+              {/* Ön plan içeriği */}
+              <div className="relative z-10 space-y-3">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-950/75 backdrop-blur-md border border-white/15 flex items-center justify-center text-3xl shadow-xl">
+                  {currentSlide.icon}
+                </div>
+                <span className="inline-block px-3 py-1 rounded-full bg-slate-950/70 backdrop-blur border border-white/15 text-[10px] font-bold uppercase tracking-widest">
+                  {currentSlide.badge}
+                </span>
+                <h2 className="text-xl font-black text-white leading-snug drop-shadow">
+                  {currentSlide.title}
+                </h2>
+                <p className="text-xs text-slate-200 leading-relaxed drop-shadow">
+                  {currentSlide.desc}
+                </p>
               </div>
-              <span className="inline-block px-3 py-1 rounded-full bg-slate-950/60 border border-white/10 text-[10px] font-bold uppercase tracking-widest">
-                {currentSlide.badge}
-              </span>
-              <h2 className="text-xl font-black text-white leading-snug">
-                {currentSlide.title}
-              </h2>
-              <p className="text-xs text-slate-200/90 leading-relaxed">
-                {currentSlide.desc}
-              </p>
             </div>
 
             {/* Slayt Kontrolleri */}
