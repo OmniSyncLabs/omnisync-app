@@ -139,6 +139,8 @@ export default function DashboardPage() {
   const [caffeineBuffer, setCaffeineBuffer] = useState<string>("8.0 Hours before sleep");
   const [timezone, setTimezone] = useState<string>("Europe/Istanbul");
   const [wearableDevice, setWearableDevice] = useState<string>("No wearable");
+  const [settingsSaved, setSettingsSaved] = useState<boolean>(false);
+  const [openSettingPanel, setOpenSettingPanel] = useState<"notifications" | "privacy" | "support" | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<"overview" | "habits" | "analytics" | "group" | "settings">("overview");
 
@@ -165,6 +167,41 @@ export default function DashboardPage() {
   const [adminLoading, setAdminLoading] = useState<boolean>(false);
 
   const ADMIN_SECRET = "omni2026admin";
+
+  const saveSettings = async (updates: Record<string, any>) => {
+    if (typeof window === "undefined") return;
+    const current = JSON.parse(localStorage.getItem("omni_user_settings") || "{}");
+    const merged = { ...current, ...updates };
+    localStorage.setItem("omni_user_settings", JSON.stringify(merged));
+
+    setSettingsSaved(true);
+    setTimeout(() => setSettingsSaved(false), 2000);
+
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.auth.updateUser({ data: { settings: merged } });
+      }
+    } catch (err) {
+      console.error("Ayar kaydetme hatası:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("omni_user_settings") || "{}");
+      if (typeof saved.healthSync === "boolean") setHealthSync(saved.healthSync);
+      if (typeof saved.autoFocusSync === "boolean") setAutoFocusSync(saved.autoFocusSync);
+      if (typeof saved.aiVoiceBriefing === "boolean") setAiVoiceBriefing(saved.aiVoiceBriefing);
+      if (saved.sleepTarget) setSleepTarget(saved.sleepTarget);
+      if (saved.caffeineBuffer) setCaffeineBuffer(saved.caffeineBuffer);
+      if (saved.timezone) setTimezone(saved.timezone);
+      if (saved.wearableDevice) setWearableDevice(saved.wearableDevice);
+    } catch (err) {
+      console.error("Ayar yükleme hatası:", err);
+    }
+  }, []);
 
   const getPlanLimit = (plan: string) => {
     if (plan === "pro") return 10;
@@ -244,6 +281,20 @@ export default function DashboardPage() {
       setUserGoal(user.user_metadata?.onboarding_goal || "");
       setUserAvatar(user.user_metadata?.avatar_url || user.user_metadata?.picture || "");
 
+      if (user.user_metadata?.settings) {
+        const s = user.user_metadata.settings;
+        if (typeof s.healthSync === "boolean") setHealthSync(s.healthSync);
+        if (typeof s.autoFocusSync === "boolean") setAutoFocusSync(s.autoFocusSync);
+        if (typeof s.aiVoiceBriefing === "boolean") setAiVoiceBriefing(s.aiVoiceBriefing);
+        if (s.sleepTarget) setSleepTarget(s.sleepTarget);
+        if (s.caffeineBuffer) setCaffeineBuffer(s.caffeineBuffer);
+        if (s.timezone) setTimezone(s.timezone);
+        if (s.wearableDevice) setWearableDevice(s.wearableDevice);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("omni_user_settings", JSON.stringify(s));
+        }
+      }
+
       if (user.user_metadata?.synced_habits) {
         setHabits(user.user_metadata.synced_habits);
       } else {
@@ -268,7 +319,6 @@ export default function DashboardPage() {
         if (savedHabits) setHabits(JSON.parse(savedHabits));
       }
 
-      // URL'deki '#' kalıntısını temizle
       if (typeof window !== "undefined" && window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }
@@ -1515,6 +1565,17 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
 
         {activeTab === "settings" && (
           <div className="space-y-8 max-w-4xl">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-slate-400">
+                {isTr ? "Tüm tercihlerin otomatik olarak buluta kaydedilir." : "All preferences are automatically synced."}
+              </p>
+              {settingsSaved && (
+                <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold shrink-0">
+                  ✓ {isTr ? "Kaydedildi" : "Saved"}
+                </span>
+              )}
+            </div>
+
             {updateMsg && (
               <div className="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl text-cyan-400 text-xs font-bold">
                 {updateMsg}
@@ -1523,28 +1584,38 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
             
             <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl space-y-6">
               <h3 className="text-sm font-bold text-cyan-400 tracking-wider">{t.sec1Title}</h3>
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
                   <h4 className="text-sm font-bold text-white">{t.appleHealth}</h4>
                   <p className="text-xs text-slate-400 mt-0.5">{t.appleHealthSub}</p>
                 </div>
                 <button
-                  onClick={() => setHealthSync(!healthSync)}
-                  className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer ${healthSync ? "bg-cyan-500" : "bg-slate-800"}`}
+                  type="button"
+                  onClick={() => {
+                    const next = !healthSync;
+                    setHealthSync(next);
+                    saveSettings({ healthSync: next });
+                  }}
+                  className={`w-11 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${healthSync ? "bg-cyan-500" : "bg-slate-800"}`}
                 >
-                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${healthSync ? "translate-x-6" : "translate-x-0"}`} />
+                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${healthSync ? "translate-x-5" : "translate-x-0"}`} />
                 </button>
               </div>
-              <div className="flex items-center justify-between pt-4 border-t border-slate-800/80">
-                <div>
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
+                <div className="min-w-0">
                   <h4 className="text-sm font-bold text-white">{t.autoFocus}</h4>
                   <p className="text-xs text-slate-400 mt-0.5">{t.autoFocusSub}</p>
                 </div>
                 <button
-                  onClick={() => setAutoFocusSync(!autoFocusSync)}
-                  className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer ${autoFocusSync ? "bg-cyan-500" : "bg-slate-800"}`}
+                  type="button"
+                  onClick={() => {
+                    const next = !autoFocusSync;
+                    setAutoFocusSync(next);
+                    saveSettings({ autoFocusSync: next });
+                  }}
+                  className={`w-11 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${autoFocusSync ? "bg-cyan-500" : "bg-slate-800"}`}
                 >
-                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${autoFocusSync ? "translate-x-6" : "translate-x-0"}`} />
+                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${autoFocusSync ? "translate-x-5" : "translate-x-0"}`} />
                 </button>
               </div>
               <div className="pt-4 border-t border-slate-800/80">
@@ -1555,7 +1626,11 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">
                   <select
                     value={wearableDevice}
-                    onChange={(e) => setWearableDevice(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setWearableDevice(val);
+                      saveSettings({ wearableDevice: val });
+                    }}
                     className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
                   >
                     <option value="No wearable" className="bg-slate-900 text-white">No wearable (Cihaz Yok)</option>
@@ -1576,67 +1651,86 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
 
             <div className="p-6 bg-slate-900/90 border border-slate-800 rounded-2xl space-y-6">
               <h3 className="text-sm font-bold text-cyan-400 tracking-wider">{t.sec2Title}</h3>
-              <div>
-                <div className="flex justify-between items-center mb-2">
-                  <h4 className="text-sm font-bold text-white">{t.sleepTargetTitle}</h4>
-                  <span className="text-xs text-cyan-400 font-bold">{sleepTarget}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <h4 className="text-xs font-bold text-white">{t.sleepTargetTitle}</h4>
+                    <span className="text-xs text-cyan-400 font-bold">{sleepTarget}</span>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                    <select
+                      value={sleepTarget}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSleepTarget(val);
+                        saveSettings({ sleepTarget: val });
+                      }}
+                      className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                    >
+                      <option value="5.0 Hours" className="bg-slate-900 text-white">5.0 Hours (5 Saat)</option>
+                      <option value="5.5 Hours" className="bg-slate-900 text-white">5.5 Hours (5.5 Saat)</option>
+                      <option value="6.0 Hours" className="bg-slate-900 text-white">6.0 Hours (6 Saat)</option>
+                      <option value="6.5 Hours" className="bg-slate-900 text-white">6.5 Hours (6.5 Saat)</option>
+                      <option value="7.0 Hours" className="bg-slate-900 text-white">7.0 Hours (7 Saat)</option>
+                      <option value="7.5 Hours" className="bg-slate-900 text-white">7.5 Hours (7.5 Saat)</option>
+                      <option value="8.0 Hours" className="bg-slate-900 text-white">8.0 Hours (8 Saat)</option>
+                      <option value="8.5 Hours" className="bg-slate-900 text-white">8.5 Hours (8.5 Saat)</option>
+                      <option value="9.0 Hours" className="bg-slate-900 text-white">9.0 Hours (9 Saat)</option>
+                      <option value="9.5 Hours" className="bg-slate-900 text-white">9.5 Hours (9.5 Saat)</option>
+                      <option value="10.0 Hours" className="bg-slate-900 text-white">10.0 Hours (10 Saat)</option>
+                    </select>
+                  </div>
                 </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">
-                  <select
-                    value={sleepTarget}
-                    onChange={(e) => setSleepTarget(e.target.value)}
-                    className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
-                  >
-                    <option value="5.0 Hours" className="bg-slate-900 text-white">5.0 Hours (5 Saat)</option>
-                    <option value="5.5 Hours" className="bg-slate-900 text-white">5.5 Hours (5.5 Saat)</option>
-                    <option value="6.0 Hours" className="bg-slate-900 text-white">6.0 Hours (6 Saat)</option>
-                    <option value="6.5 Hours" className="bg-slate-900 text-white">6.5 Hours (6.5 Saat)</option>
-                    <option value="7.0 Hours" className="bg-slate-900 text-white">7.0 Hours (7 Saat)</option>
-                    <option value="7.5 Hours" className="bg-slate-900 text-white">7.5 Hours (7.5 Saat)</option>
-                    <option value="8.0 Hours" className="bg-slate-900 text-white">8.0 Hours (8 Saat)</option>
-                    <option value="8.5 Hours" className="bg-slate-900 text-white">8.5 Hours (8.5 Saat)</option>
-                    <option value="9.0 Hours" className="bg-slate-900 text-white">9.0 Hours (9 Saat)</option>
-                    <option value="9.5 Hours" className="bg-slate-900 text-white">9.5 Hours (9.5 Saat)</option>
-                    <option value="10.0 Hours" className="bg-slate-900 text-white">10.0 Hours (10 Saat)</option>
-                  </select>
-                  <p className="text-[10px] text-slate-500 mt-2">{t.swipeScroll}</p>
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <h4 className="text-xs font-bold text-white">{t.caffeineTitle}</h4>
+                    <span className="text-xs text-cyan-400 font-bold">{caffeineBuffer.split(" ")[0]}h</span>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                    <select
+                      value={caffeineBuffer}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCaffeineBuffer(val);
+                        saveSettings({ caffeineBuffer: val });
+                      }}
+                      className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                    >
+                      <option value={`5.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.0 {t.hoursBeforeSleep}</option>
+                      <option value={`5.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.5 {t.hoursBeforeSleep}</option>
+                      <option value={`6.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.0 {t.hoursBeforeSleep}</option>
+                      <option value={`6.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.5 {t.hoursBeforeSleep}</option>
+                      <option value={`7.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.0 {t.hoursBeforeSleep}</option>
+                      <option value={`7.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.5 {t.hoursBeforeSleep}</option>
+                      <option value={`8.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.0 {t.hoursBeforeSleep}</option>
+                      <option value={`8.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.5 {t.hoursBeforeSleep}</option>
+                      <option value={`9.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.0 {t.hoursBeforeSleep}</option>
+                      <option value={`9.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.5 {t.hoursBeforeSleep}</option>
+                      <option value={`10.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">10.0 {t.hoursBeforeSleep}</option>
+                    </select>
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className="flex justify-between items-center mb-2">
-                  <h4 className="text-sm font-bold text-white">{t.caffeineTitle}</h4>
-                  <span className="text-xs text-cyan-400 font-bold">{caffeineBuffer}</span>
-                </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">
-                  <select
-                    value={caffeineBuffer}
-                    onChange={(e) => setCaffeineBuffer(e.target.value)}
-                    className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
-                  >
-                    <option value={`5.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.0 {t.hoursBeforeSleep}</option>
-                    <option value={`5.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">5.5 {t.hoursBeforeSleep}</option>
-                    <option value={`6.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.0 {t.hoursBeforeSleep}</option>
-                    <option value={`6.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">6.5 {t.hoursBeforeSleep}</option>
-                    <option value={`7.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.0 {t.hoursBeforeSleep}</option>
-                    <option value={`7.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">7.5 {t.hoursBeforeSleep}</option>
-                    <option value={`8.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.0 {t.hoursBeforeSleep}</option>
-                    <option value={`8.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">8.5 {t.hoursBeforeSleep}</option>
-                    <option value={`9.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.0 {t.hoursBeforeSleep}</option>
-                    <option value={`9.5 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">9.5 {t.hoursBeforeSleep}</option>
-                    <option value={`10.0 ${t.hoursBeforeSleep}`} className="bg-slate-900 text-white">10.0 {t.hoursBeforeSleep}</option>
-                  </select>
-                  <p className="text-[10px] text-slate-500 mt-2">{t.swipeScroll}</p>
-                </div>
+
+              <div className="p-3 bg-indigo-950/40 border border-indigo-500/20 rounded-xl text-[11px] text-indigo-200">
+                ☕ {isTr
+                  ? `Aktif Özet: ${sleepTarget.replace("Hours", "saat")} uyku hedefi için kafeini uykudan ${caffeineBuffer.split(" ")[0]} saat önce kesmen önerilir.`
+                  : `Active Summary: Cut caffeine ${caffeineBuffer.split(" ")[0]}h before bedtime to hit your ${sleepTarget} goal.`}
               </div>
+
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <h4 className="text-sm font-bold text-white">{t.timezoneTitle}</h4>
                   <span className="text-xs text-cyan-400 font-bold">{timezone}</span>
                 </div>
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center">
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
                   <select
                     value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTimezone(val);
+                      saveSettings({ timezone: val });
+                    }}
                     className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
                   >
                     <option value="Europe/Istanbul" className="bg-slate-900 text-white">Europe/Istanbul (İstanbul, Türkiye)</option>
@@ -1652,16 +1746,21 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </select>
                 </div>
               </div>
-              <div className="flex items-center justify-between pt-4 border-t border-slate-800/80">
-                <div>
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
+                <div className="min-w-0">
                   <h4 className="text-sm font-bold text-white">{t.aiVoiceTitle}</h4>
                   <p className="text-xs text-slate-400 mt-0.5">{t.aiVoiceSub}</p>
                 </div>
                 <button
-                  onClick={() => setAiVoiceBriefing(!aiVoiceBriefing)}
-                  className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer ${aiVoiceBriefing ? "bg-cyan-500" : "bg-slate-800"}`}
+                  type="button"
+                  onClick={() => {
+                    const next = !aiVoiceBriefing;
+                    setAiVoiceBriefing(next);
+                    saveSettings({ aiVoiceBriefing: next });
+                  }}
+                  className={`w-11 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${aiVoiceBriefing ? "bg-cyan-500" : "bg-slate-800"}`}
                 >
-                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${aiVoiceBriefing ? "translate-x-6" : "translate-x-0"}`} />
+                  <div className={`w-4 h-4 rounded-full bg-white transition-transform ${aiVoiceBriefing ? "translate-x-5" : "translate-x-0"}`} />
                 </button>
               </div>
             </div>
@@ -1675,26 +1774,46 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
               </div>
               <div className="space-y-2 text-xs font-medium">
                 <button
-                  onClick={() => alert("Bildirim Tercihleri: E-posta ve Anlık Bildirimler Aktif.")}
+                  type="button"
+                  onClick={() => setOpenSettingPanel(openSettingPanel === "notifications" ? null : "notifications")}
                   className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between items-center hover:border-cyan-500 transition cursor-pointer text-left"
                 >
                   <span className="text-slate-300">{t.notifications}</span>
-                  <span className="text-cyan-400 font-bold">Yapılandır →</span>
+                  <span className="text-cyan-400 font-bold">{openSettingPanel === "notifications" ? "Kapat ↑" : "Yapılandır ↓"}</span>
                 </button>
+                {openSettingPanel === "notifications" && (
+                  <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl text-[11px] text-slate-300">
+                    {isTr ? "E-posta ve tarayıcı içi hatırlatıcılar aktif. Rutin başlangıçlarından 10 dk önce bildirim gönderilir." : "Email and in-app reminders are enabled 10 minutes before routines."}
+                  </div>
+                )}
+
                 <button
-                  onClick={() => alert("Gizlilik & Güvenlik: Uçtan uca şifreleme aktif.")}
+                  type="button"
+                  onClick={() => setOpenSettingPanel(openSettingPanel === "privacy" ? null : "privacy")}
                   className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between items-center hover:border-cyan-500 transition cursor-pointer text-left"
                 >
                   <span className="text-slate-300">{t.privacy}</span>
-                  <span className="text-cyan-400 font-bold">İncele →</span>
+                  <span className="text-cyan-400 font-bold">{openSettingPanel === "privacy" ? "Kapat ↑" : "İncele ↓"}</span>
                 </button>
+                {openSettingPanel === "privacy" && (
+                  <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl text-[11px] text-slate-300">
+                    {isTr ? "Verilerin Supabase Auth ile korunur ve üçüncü taraflarla paylaşılmaz." : "Your data is protected via Supabase Auth and never shared with third parties."}
+                  </div>
+                )}
+
                 <button
-                  onClick={() => alert("Destek Ekibi: support@omnisync.app adresine e-posta atabilirsiniz.")}
+                  type="button"
+                  onClick={() => setOpenSettingPanel(openSettingPanel === "support" ? null : "support")}
                   className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between items-center hover:border-cyan-500 transition cursor-pointer text-left"
                 >
                   <span className="text-slate-300">{t.helpSupport}</span>
-                  <span className="text-cyan-400 font-bold">İletişim →</span>
+                  <span className="text-cyan-400 font-bold">{openSettingPanel === "support" ? "Kapat ↑" : "İletişim ↓"}</span>
                 </button>
+                {openSettingPanel === "support" && (
+                  <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl text-[11px] text-slate-300">
+                    {isTr ? "Destek için: support@omnisync.app adresine yazabilirsin." : "For support, reach out to support@omnisync.app."}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1727,9 +1846,9 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   <button
                     type="button"
                     onClick={() => setIsAnnual(!isAnnual)}
-                    className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${isAnnual ? "bg-emerald-500" : "bg-slate-800"}`}
+                    className={`w-11 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${isAnnual ? "bg-emerald-500" : "bg-slate-800"}`}
                   >
-                    <div className={`w-4 h-4 rounded-full bg-white transition-transform ${isAnnual ? "translate-x-6" : "translate-x-0"}`} />
+                    <div className={`w-4 h-4 rounded-full bg-white transition-transform ${isAnnual ? "translate-x-5" : "translate-x-0"}`} />
                   </button>
                   <span className={`text-xs font-bold flex items-center gap-1.5 whitespace-nowrap ${isAnnual ? "text-emerald-400" : "text-slate-400"}`}>
                     <span>{t.annual}</span>
