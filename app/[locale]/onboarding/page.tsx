@@ -107,8 +107,8 @@ export default function OnboardingPage() {
     const { data: { user } } = await supabase.auth.getUser();
     let checkoutUrl =
       plan === "plus"
-        ? "https://omnisync-app.lemonsqueezy.com/checkout/buy/f46fcc91-f89d-4419-8b64-e9cf3675ee03"
-        : "https://omnisync-app.lemonsqueezy.com/checkout/buy/35c297b5-7c8a-41ee-a663-f566dae85e2a";
+        ? "https://omnisync-app.lemonsqueezy.com/checkout/buy/7b45f0a0-e3ca-4226-a670-edd5bd97005b"
+        : "https://omnisync-app.lemonsqueezy.com/checkout/buy/0e12cb09-c14a-4cdd-aa67-c9bd6f6f6917";
 
     if (user?.email) {
       checkoutUrl += `?checkout[email]=${encodeURIComponent(user.email.trim())}&checkout[custom][user_id]=${user.id}`;
@@ -476,7 +476,7 @@ export default function OnboardingPage() {
                   </span>
                 </div>
                 <div className="text-xs text-cyan-100 mt-1">
-                  $4 / {isTr ? "ay (yıllık)" : "mo (annual)"} — {isTr ? "10 günlük AI görev + Tükenmişlik uyarısı" : "10 daily AI tasks + Burnout alerts"}
+                  $5 / {isTr ? "ay" : "mo"} — {isTr ? "10 günlük AI görev + Tükenmişlik uyarısı" : "10 daily AI tasks + Burnout alerts"}
                 </div>
               </button>
 
@@ -487,7 +487,7 @@ export default function OnboardingPage() {
               >
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-black text-purple-400">OmniSync PLUS</span>
-                  <span className="text-xs font-bold text-purple-300">$6.4 / {isTr ? "ay" : "mo"}</span>
+                  <span className="text-xs font-bold text-purple-300">$8 / {isTr ? "ay" : "mo"}</span>
                 </div>
                 <div className="text-xs text-slate-400 mt-1">
                   {isTr ? "25 günlük görev + 10 kişilik Social Party odak odaları" : "25 daily tasks + 10-person Social Party rooms"}
