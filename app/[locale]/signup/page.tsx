@@ -34,10 +34,6 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const [showExitModal, setShowExitModal] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(300);
-  const [offerExpired, setOfferExpired] = useState(false);
-
   const validateTrustedEmail = (emailStr: string): { isValid: boolean; error?: string } => {
     const cleanEmail = emailStr.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -59,31 +55,6 @@ export default function SignupPage() {
     }
 
     return { isValid: true };
-  };
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("auth") === "google_success") {
-      setStep(4);
-    }
-  }, []);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (showExitModal && timeLeft > 0) {
-      timer = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (timeLeft === 0) {
-      setOfferExpired(true);
-    }
-    return () => clearInterval(timer);
-  }, [showExitModal, timeLeft]);
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
   const handleGoogleLogin = async () => {
@@ -117,7 +88,7 @@ export default function SignupPage() {
           const isNewUser = now - createdAt < 2 * 60 * 1000;
 
           if (isNewUser || !user.user_metadata?.onboarding_completed) {
-            setStep(4);
+            router.replace(`/${locale}/onboarding`);
           } else {
             window.location.href = `/${locale}/dashboard`;
           }
@@ -126,7 +97,7 @@ export default function SignupPage() {
     };
 
     checkUserAndRedirect();
-  }, [locale]);
+  }, [locale, router]);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,9 +140,11 @@ export default function SignupPage() {
         if (typeof window !== "undefined") {
           localStorage.setItem("omni_user_name", fullName);
           localStorage.setItem("omni_user_email", email);
+          localStorage.setItem("omni_user_plan", "free");
         }
         setLoading(false);
-        setStep(4);
+        // Ara fiyatlandırma ekranı olmadan doğrudan 10 adımlı onboarding'e yönlendir
+        router.push(`/${locale}/onboarding`);
       }
     } catch (err: any) {
       setErrorMsg("Ağ hatası oluştu. Lütfen bağlantınızı kontrol edin.");
@@ -179,60 +152,25 @@ export default function SignupPage() {
     }
   };
 
-  // LEMON SQUEEZY ÖDEME YÖNLENDİRMESİ (YENİ TEK HİT ÜRÜNLER + OTOMATİK KUPON)
-  const handleSelectPlan = async (selectedPlan: "free" | "pro" | "plus" | "plus_50") => {
-    if (selectedPlan === "free") {
-      try {
-        await supabase.auth.updateUser({
-          data: { plan: "free" },
-        });
-      } catch (e) {
-        console.error("Plan güncelleme hatası:", e);
-      }
-
-      if (typeof window !== "undefined") {
-        localStorage.setItem("omni_user_plan", "free");
-      }
-      router.push(`/${locale}/onboarding`);
-      return;
-    }
-
-    let checkoutUrl = "";
-
-    if (selectedPlan === "plus") {
-      // OmniSync Plus - 20% OFF
-      checkoutUrl = "https://omnisync-app.lemonsqueezy.com/checkout/buy/cd0a6384-419f-4e60-8932-34de65f50466?checkout[discount_code]=SYNCPLUS20";
-    } else if (selectedPlan === "plus_50") {
-      // OmniSync Plus - 50% OFF
-      checkoutUrl = "https://omnisync-app.lemonsqueezy.com/checkout/buy/bd88925b-cbd7-4d5c-8c82-ae0274ae56c8?checkout[discount_code]=SYNCMEGAPLUS50";
-    } else if (selectedPlan === "pro") {
-      // OmniSync Pro - 20% OFF
-      checkoutUrl = "https://omnisync-app.lemonsqueezy.com/checkout/buy/c2a5b207-1a3a-42b3-b9b2-fcc4ce2c3144?checkout[discount_code]=SYNCPRO20";
-    }
-
-    window.location.href = checkoutUrl;
-  };
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white p-4 relative overflow-hidden">
       <div className="w-full max-w-lg bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-8 shadow-2xl z-10">
         
-        {/* LOGO VE BAŞLIK */}
+        {/* LOGO VE İLERLEME ÇUBUĞU */}
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
             OmniSync
           </h1>
-          {step < 4 && (
-            <div className="flex justify-center gap-2 mt-3">
-              {[1, 2, 3].map((s) => (
-                <div
-                  key={s}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    s === step ? "w-8 bg-cyan-400" : s < step ? "w-4 bg-cyan-600" : "w-4 bg-slate-800"
-                  }`}
-                />
-              ))}
-            </div>
-          )}
+          <div className="flex justify-center gap-2 mt-3">
+            {[1, 2, 3].map((s) => (
+              <div
+                key={s}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  s === step ? "w-8 bg-cyan-400" : s < step ? "w-4 bg-cyan-600" : "w-4 bg-slate-800"
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* HATA MESAJI */}
@@ -398,185 +336,19 @@ export default function SignupPage() {
                 disabled={loading}
                 className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition disabled:opacity-50 mt-2 cursor-pointer"
               >
-                {loading ? "Planınız Hazırlanıyor..." : "Kişisel Planımı Oluştur"}
+                {loading ? "Hesabınız Oluşturuluyor..." : "Kayıt Ol ve Ritim Testine Başla →"}
               </button>
             </form>
           </div>
         )}
 
-        {/* ADIM 4: PRO & PLUS PLANLARI (%20 İNDİRİM) */}
-        {step === 4 && (
-          <div className="relative pt-2">
-            <button
-              onClick={() => setShowExitModal(true)}
-              className="absolute -top-4 -right-2 w-8 h-8 rounded-full bg-slate-800 border border-slate-700 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition cursor-pointer"
-              title="Kapat"
-            >
-              ✕
-            </button>
-
-            <div className="text-center mb-5">
-              <span className="inline-block px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs font-semibold mb-2">
-                🎉 Hoş Geldin Hediyesi!
-              </span>
-              <h2 className="text-2xl font-bold text-white">
-                İlk Ayına Özel <span className="text-cyan-400">%20 İndirim</span>
-              </h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Hedeflerine en hızlı şekilde ulaşman için paketini seç.
-              </p>
-            </div>
-
-            {/* PLAN KARTLARI */}
-            <div className="grid grid-cols-1 gap-3 mb-5">
-              {/* PLUS PLAN (EN POPÜLER) */}
-              <div className="p-3.5 bg-slate-950 border-2 border-cyan-500 rounded-xl relative flex items-center justify-between shadow-lg shadow-cyan-500/10">
-                <span className="absolute -top-2.5 right-3 bg-cyan-500 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                  EN POPÜLER
-                </span>
-                <div>
-                  <h3 className="font-bold text-sm text-cyan-400">Plus Plan (AI Destekli)</h3>
-                  <p className="text-[11px] text-slate-400">Sınırsız koçluk ve detaylı analizler</p>
-                  <div className="mt-1">
-                    <span className="line-through text-slate-500 text-[11px] mr-2">$8/ay</span>
-                    <span className="text-base font-bold text-cyan-400">$6.4/ay</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleSelectPlan("plus")}
-                  className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-lg text-xs transition shadow-md cursor-pointer"
-                >
-                  Plus'ı Seç
-                </button>
-              </div>
-
-              {/* PRO PLAN */}
-              <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-sm text-slate-200">Pro Plan</h3>
-                  <p className="text-[11px] text-slate-400">Gelişmiş alışkanlık ve istatistikler</p>
-                  <div className="mt-1">
-                    <span className="line-through text-slate-500 text-[11px] mr-2">$5/ay</span>
-                    <span className="text-base font-bold text-cyan-400">$4/ay</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleSelectPlan("pro")}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-400 font-semibold rounded-lg text-xs transition cursor-pointer"
-                >
-                  Pro'yu Seç
-                </button>
-              </div>
-
-              {/* BASIC PLAN */}
-              <div className="p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                <div className="flex items-center justify-between mb-1">
-                  <div>
-                    <h3 className="font-semibold text-xs text-slate-300">Temel Sürüm (Basic)</h3>
-                    <p className="text-[10px] text-slate-500">Standart alışkanlık takibi ve temel özellikler</p>
-                  </div>
-                  <button
-                    onClick={() => handleSelectPlan("free")}
-                    className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white font-medium rounded-lg text-[11px] transition border border-slate-800 cursor-pointer"
-                  >
-                    Ücretsiz Devam Et
-                  </button>
-                </div>
-                <div className="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-900 flex gap-4">
-                  <span>✓ Standart Takip</span>
-                  <span>✓ Temel Hatırlatıcılar</span>
-                  <span>✕ AI Koçluk Yok</span>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-center text-slate-500">
-              İstediğin zaman iptal edebilirsin. Risk yok.
-            </p>
-          </div>
-        )}
-
-        <div className="mt-6 text-center text-xs text-slate-400 space-y-2">
-          <div>
-            Zaten hesabınız var mı?{" "}
-            <Link href={`/${locale}`} className="text-cyan-400 hover:underline font-medium">
-              Giriş Yap
-            </Link>
-          </div>
-          <div className="pt-2 border-t border-slate-800/80">
-            <Link
-              href={`/${locale}/pricing`}
-              className="text-slate-400 hover:text-cyan-400 transition font-medium"
-            >
-              Paketleri İncele / Fiyatlandırma →
-            </Link>
-          </div>
+        <div className="mt-6 text-center text-xs text-slate-400">
+          Zaten hesabınız var mı?{" "}
+          <Link href={`/${locale}`} className="text-cyan-400 hover:underline font-medium">
+            Giriş Yap
+          </Link>
         </div>
       </div>
-
-      {/* İKNA POP-UP'I (%50 İNDİRİM - SYNCMEGAPLUS50) */}
-      {showExitModal && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="bg-slate-900 border-2 border-red-500/50 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl relative">
-            {!offerExpired ? (
-              <>
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-red-500/10 border border-red-500/30 rounded-full text-red-400 text-xs font-bold mb-4 animate-pulse">
-                  <span>⏳ Özel Fırsatın Bitiş Süresi:</span>
-                  <span className="text-sm font-mono">{formatTime(timeLeft)}</span>
-                </div>
-
-                <h3 className="text-2xl font-extrabold text-white mb-2">
-                  Bekle! Gitmeden Önce <span className="text-red-400">%50 İndirimini</span> Al!
-                </h3>
-
-                <p className="text-xs text-slate-300 mb-6">
-                  Ritmini yakalaman için sana özel son bir şans sunuyoruz. İlk ay yarı fiyatına Plus Plan deneyimi!
-                </p>
-
-                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 mb-6">
-                  <div className="text-xs text-slate-400">Plus Plan İlk Ay</div>
-                  <div className="flex items-center justify-center gap-2 mt-1">
-                    <span className="line-through text-slate-500 text-sm">$8/ay</span>
-                    <span className="text-3xl font-black text-red-400">$4/ay</span>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <button
-                    onClick={() => handleSelectPlan("plus_50")}
-                    className="w-full py-3.5 bg-gradient-to-r from-red-500 to-amber-500 hover:from-red-400 hover:to-amber-400 text-white font-bold rounded-xl shadow-lg shadow-red-500/20 transition text-sm cursor-pointer"
-                  >
-                    %50 İndirimi Kullan ve Başla
-                  </button>
-
-                  <button
-                    onClick={() => handleSelectPlan("free")}
-                    className="w-full py-2.5 text-xs text-slate-400 hover:text-slate-200 transition cursor-pointer"
-                  >
-                    Teşekkürler, ücretsiz (Basic) planla devam etmek istiyorum
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="py-4">
-                <div className="text-4xl mb-3">💙</div>
-                <h3 className="text-xl font-bold text-white mb-2">
-                  Fırsat Süresi Doldu
-                </h3>
-                <p className="text-xs text-slate-300 mb-6 leading-relaxed">
-                  İndirimi kaçırdığın için üzgünüz ama sorun değil! OmniSync'i ücretsiz keşfetmeye her zaman devam edebilirsin.
-                </p>
-                <button
-                  onClick={() => handleSelectPlan("free")}
-                  className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl text-sm transition cursor-pointer"
-                >
-                  Ücretsiz Sürüm ile Devam Et
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
