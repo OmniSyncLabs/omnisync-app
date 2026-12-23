@@ -1792,6 +1792,54 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </div>
                 </div>
                 <p className="text-[10px] text-slate-500 mt-2 text-center">{t.swipeScroll}</p>
+                                {/* GERÇEK ZAMANLI WEB BLUETOOTH BAĞLANTISI */}
+                <div className="mt-4 p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h5 className="text-xs font-bold text-white flex items-center gap-2">
+                        <span>📶</span>
+                        <span>{isTr ? "Canlı Bluetooth Nabız / HRV Bağlantısı" : "Live Bluetooth Heart Rate / HRV"}</span>
+                      </h5>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        {btConnected
+                          ? `${isTr ? "Bağlı Cihaz:" : "Connected:"} ${btDeviceName}${btLiveBpm ? ` • ${btLiveBpm} bpm` : ""}`
+                          : isTr
+                          ? "Garmin, Polar, WHOOP veya standart Bluetooth nabız bandına tarayıcıdan direkt bağlan."
+                          : "Connect directly to Garmin, Polar, WHOOP, or any BLE heart rate monitor."}
+                      </p>
+                    </div>
+
+                    {btConnected ? (
+                      <button
+                        type="button"
+                        onClick={handleDisconnectBluetooth}
+                        className="px-4 py-2 bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs rounded-xl transition cursor-pointer shrink-0"
+                      >
+                        {isTr ? "Bağlantıyı Kes" : "Disconnect"}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleConnectBluetooth}
+                        disabled={btConnecting}
+                        className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-cyan-500/20 disabled:opacity-50 cursor-pointer shrink-0"
+                      >
+                        {btConnecting
+                          ? isTr
+                            ? "Aranıyor..."
+                            : "Scanning..."
+                          : isTr
+                          ? "Bluetooth ile Bağlan"
+                          : "Connect via Bluetooth"}
+                      </button>
+                    )}
+                  </div>
+
+                  {btError && (
+                    <p className="text-[11px] text-amber-400 font-medium">{btError}</p>
+                  )}
+                </div>
+
               </div>
             </div>
 
