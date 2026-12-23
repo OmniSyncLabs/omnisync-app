@@ -20,6 +20,11 @@ export default function OnboardingPage() {
   const [sleepCutoff, setSleepCutoff] = useState<string>("23:00");
   const [chronotype, setChronotype] = useState<string>("balanced");
 
+  // Sirkadiyen & Rutin Tercihleri (Dashboard Settings ile birebir uyumlu)
+  const [sleepTarget, setSleepTarget] = useState<string>("8.0 Hours");
+  const [caffeineBuffer, setCaffeineBuffer] = useState<string>("8.0 Hours before sleep");
+  const [timezone, setTimezone] = useState<string>("Europe/Istanbul");
+
   // AI Analiz animasyon durumu
   const [analysisProgress, setAnalysisProgress] = useState<number>(0);
   const [analysisPhase, setAnalysisPhase] = useState<number>(0);
@@ -28,11 +33,11 @@ export default function OnboardingPage() {
   const [timeLeft, setTimeLeft] = useState<number>(600);
   const [saving, setSaving] = useState<boolean>(false);
 
-  const totalSteps = 9;
+  const totalSteps = 10;
 
-  // 7. adım (AI Analiz) ilerleme simülasyonu
+  // 8. adım (AI Analiz) ilerleme simülasyonu
   useEffect(() => {
-    if (step !== 7) return;
+    if (step !== 8) return;
     setAnalysisProgress(0);
     setAnalysisPhase(1);
 
@@ -52,9 +57,9 @@ export default function OnboardingPage() {
     return () => clearInterval(timer);
   }, [step]);
 
-  // 9. adım (Paywall) geri sayım
+  // 10. adım (Paywall) geri sayım
   useEffect(() => {
-    if (step !== 9) return;
+    if (step !== 10) return;
     const countdown = setInterval(() => {
       setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
@@ -74,10 +79,24 @@ export default function OnboardingPage() {
     setSaving(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
+
+      const existingSettings =
+        typeof window !== "undefined"
+          ? JSON.parse(localStorage.getItem("omni_user_settings") || "{}")
+          : {};
+
+      const mergedSettings = {
+        ...existingSettings,
+        sleepTarget,
+        caffeineBuffer,
+        timezone,
+      };
+
       const metadata = {
         onboarding_goal: goal || (isTr ? "Derin Odak ve Ritim" : "Deep Focus & Rhythm"),
         sleep_cutoff: sleepCutoff,
         chronotype,
+        settings: mergedSettings,
         onboarding_completed: true,
       };
 
@@ -88,6 +107,7 @@ export default function OnboardingPage() {
         localStorage.setItem("omni_onboarding_goal", metadata.onboarding_goal);
         localStorage.setItem("omni_sleep_cutoff", sleepCutoff);
         localStorage.setItem("omni_chronotype", chronotype);
+        localStorage.setItem("omni_user_settings", JSON.stringify(mergedSettings));
       }
 
       if (redirectUrl) {
@@ -325,8 +345,128 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* ADIM 5: Kronotip Seçimi */}
+        {/* ADIM 5: Sirkadiyen & Rutin Tercihleri */}
         {step === 5 && (
+          <div className="space-y-5">
+            <div className="text-center">
+              <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest">
+                {isTr ? "Sirkadiyen Kalibrasyon" : "Circadian Calibration"}
+              </span>
+              <h2 className="text-xl font-black text-white mt-1.5">
+                {isTr ? "Uyku, kafein ve saat dilimini ayarla" : "Set sleep, caffeine & timezone"}
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                {isTr
+                  ? "İstersen daha sonra Ayarlar bölümünden değiştirebilirsin."
+                  : "You can always update these later in Settings."}
+              </p>
+            </div>
+
+            <div className="p-5 bg-slate-900/90 border border-slate-800 rounded-2xl space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <span className="text-xs font-bold text-white">
+                      {isTr ? "Hedef Uyku" : "Sleep Target"}
+                    </span>
+                    <span className="text-xs text-cyan-400 font-bold">{sleepTarget}</span>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                    <select
+                      value={sleepTarget}
+                      onChange={(e) => setSleepTarget(e.target.value)}
+                      className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                    >
+                      <option value="5.0 Hours" className="bg-slate-900 text-white">5.0 Hours (5 Saat)</option>
+                      <option value="5.5 Hours" className="bg-slate-900 text-white">5.5 Hours (5.5 Saat)</option>
+                      <option value="6.0 Hours" className="bg-slate-900 text-white">6.0 Hours (6 Saat)</option>
+                      <option value="6.5 Hours" className="bg-slate-900 text-white">6.5 Hours (6.5 Saat)</option>
+                      <option value="7.0 Hours" className="bg-slate-900 text-white">7.0 Hours (7 Saat)</option>
+                      <option value="7.5 Hours" className="bg-slate-900 text-white">7.5 Hours (7.5 Saat)</option>
+                      <option value="8.0 Hours" className="bg-slate-900 text-white">8.0 Hours (8 Saat)</option>
+                      <option value="8.5 Hours" className="bg-slate-900 text-white">8.5 Hours (8.5 Saat)</option>
+                      <option value="9.0 Hours" className="bg-slate-900 text-white">9.0 Hours (9 Saat)</option>
+                      <option value="9.5 Hours" className="bg-slate-900 text-white">9.5 Hours (9.5 Saat)</option>
+                      <option value="10.0 Hours" className="bg-slate-900 text-white">10.0 Hours (10 Saat)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <span className="text-xs font-bold text-white">
+                      {isTr ? "Kafein Limiti" : "Caffeine Cutoff"}
+                    </span>
+                    <span className="text-xs text-cyan-400 font-bold">{caffeineBuffer.split(" ")[0]}h</span>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                    <select
+                      value={caffeineBuffer}
+                      onChange={(e) => setCaffeineBuffer(e.target.value)}
+                      className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                    >
+                      {["5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0", "9.5", "10.0"].map((h) => (
+                        <option
+                          key={h}
+                          value={`${h} ${isTr ? "Saat Öncesi" : "Hours before sleep"}`}
+                          className="bg-slate-900 text-white"
+                        >
+                          {h} {isTr ? "Saat Öncesi" : "Hours before sleep"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 bg-indigo-950/40 border border-indigo-500/20 rounded-xl text-[11px] text-indigo-200">
+                ☕ {isTr
+                  ? `Aktif Özet: ${sleepTarget.replace("Hours", "saat")} uyku hedefi için kafeini uykudan ${caffeineBuffer.split(" ")[0]} saat önce kesmen önerilir.`
+                  : `Active Summary: Cut caffeine ${caffeineBuffer.split(" ")[0]}h before bedtime to hit your ${sleepTarget} goal.`}
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-1.5">
+                  <span className="text-xs font-bold text-white">
+                    {isTr ? "Zaman Dilimi (Timezone)" : "Timezone"}
+                  </span>
+                  <span className="text-[11px] text-cyan-400 font-bold">{timezone}</span>
+                </div>
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                  <select
+                    value={timezone}
+                    onChange={(e) => setTimezone(e.target.value)}
+                    className="bg-transparent text-xs text-cyan-400 font-bold text-center focus:outline-none w-full cursor-pointer"
+                  >
+                    <option value="Europe/Istanbul" className="bg-slate-900 text-white">Europe/Istanbul (İstanbul, Türkiye)</option>
+                    <option value="Europe/Berlin" className="bg-slate-900 text-white">Europe/Berlin (Berlin, Almanya)</option>
+                    <option value="Europe/London" className="bg-slate-900 text-white">Europe/London (Londra, İngiltere)</option>
+                    <option value="Europe/Paris" className="bg-slate-900 text-white">Europe/Paris (Paris, Fransa)</option>
+                    <option value="America/New_York" className="bg-slate-900 text-white">America/New_York (New York, ABD)</option>
+                    <option value="America/Los_Angeles" className="bg-slate-900 text-white">America/Los_Angeles (Los Angeles, ABD)</option>
+                    <option value="Asia/Tokyo" className="bg-slate-900 text-white">Asia/Tokyo (Tokyo, Japonya)</option>
+                    <option value="Asia/Dubai" className="bg-slate-900 text-white">Asia/Dubai (Dubai, BAE)</option>
+                    <option value="Asia/Singapore" className="bg-slate-900 text-white">Asia/Singapore (Singapur)</option>
+                    <option value="Australia/Sydney" className="bg-slate-900 text-white">Australia/Sydney (Sidney, Avustralya)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                setPoints((p) => p + 10);
+                setStep(6);
+              }}
+              className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold rounded-xl text-sm shadow-lg shadow-cyan-500/20 cursor-pointer"
+            >
+              {isTr ? "Devam Et →" : "Continue →"}
+            </button>
+          </div>
+        )}
+
+        {/* ADIM 6: Kronotip Seçimi */}
+        {step === 6 && (
           <div className="space-y-6">
             <div className="text-center">
               <h2 className="text-xl font-black text-white">
@@ -343,7 +483,7 @@ export default function OnboardingPage() {
                   key={c.id}
                   onClick={() => {
                     setChronotype(c.id);
-                    setStep(6);
+                    setStep(7);
                   }}
                   className="w-full p-4 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/50 rounded-2xl flex items-center gap-3 text-sm font-semibold text-white transition cursor-pointer"
                 >
@@ -355,8 +495,8 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* ADIM 6: Sosyal Kanıt */}
-        {step === 6 && (
+        {/* ADIM 7: Sosyal Kanıt */}
+        {step === 7 && (
           <div className="space-y-6 text-center">
             <div className="text-amber-400 text-2xl tracking-widest">★★★★★</div>
             <h2 className="text-xl font-black text-white">
@@ -373,7 +513,7 @@ export default function OnboardingPage() {
               <div className="text-[11px] font-bold text-cyan-400">— Mert K., OmniSync Pro</div>
             </div>
             <button
-              onClick={() => setStep(7)}
+              onClick={() => setStep(8)}
               className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold rounded-xl text-sm shadow-lg shadow-cyan-500/20 cursor-pointer"
             >
               {isTr ? "AI Ritim Planımı Oluştur →" : "Build My AI Rhythm Plan →"}
@@ -381,8 +521,8 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* ADIM 7: 3 Aşamalı Etkileşimli AI Analiz Ekranı */}
-        {step === 7 && (
+        {/* ADIM 8: 3 Aşamalı Etkileşimli AI Analiz Ekranı */}
+        {step === 8 && (
           <div className="space-y-6 text-center">
             <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
               <div className="absolute inset-0 rounded-full border-4 border-slate-800" />
@@ -405,7 +545,7 @@ export default function OnboardingPage() {
             </div>
             {analysisProgress === 100 && (
               <button
-                onClick={() => setStep(8)}
+                onClick={() => setStep(9)}
                 className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold rounded-xl text-sm shadow-lg cursor-pointer"
               >
                 {isTr ? "Analiz Sonucumu Gör →" : "See My Rhythm Score →"}
@@ -414,8 +554,8 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* ADIM 8: Teşhis Skoru (Acı Noktası) */}
-        {step === 8 && (
+        {/* ADIM 9: Teşhis Skoru (Acı Noktası) */}
+        {step === 9 && (
           <div className="space-y-6 text-center">
             <span className="px-3 py-1 bg-red-500/10 border border-red-500/30 text-red-400 rounded-full text-[11px] font-bold uppercase tracking-wider">
               {isTr ? "Ritim Teşhis Sonucu" : "Rhythm Diagnosis"}
@@ -432,7 +572,7 @@ export default function OnboardingPage() {
                 : `With current habits, you're losing focus capacity to poorly timed tasks. OmniSync can boost your efficiency to 85%+ within 4 weeks.`}
             </p>
             <button
-              onClick={() => setStep(9)}
+              onClick={() => setStep(10)}
               className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold rounded-xl text-sm shadow-lg cursor-pointer"
             >
               {isTr ? "Kişisel Planımı Aç →" : "Unlock My Plan →"}
@@ -440,8 +580,8 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* ADIM 9: Kişiselleştirilmiş Paywall */}
-        {step === 9 && (
+        {/* ADIM 10: Kişiselleştirilmiş Paywall */}
+        {step === 10 && (
           <div className="space-y-5">
             <div className="text-center space-y-1">
               <span className="inline-block px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full text-[11px] font-mono font-bold">
