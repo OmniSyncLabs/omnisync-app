@@ -21,7 +21,8 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/${locale}/onboarding`,
+         redirectTo: `${window.location.origin}/${locale}/dashboard`,
+
         },
       });
       if (error) {
@@ -56,11 +57,12 @@ export default function LoginPage() {
     }
 
     setLoading(false);
-    if (!data.user.user_metadata?.onboarding_completed) {
-      router.push(`/${locale}/onboarding`);
-    } else {
-      router.push(`/${locale}/dashboard`);
-    }
+    if (data.user.user_metadata?.onboarding_completed === false) {
+  router.push(`/${locale}/onboarding`);
+} else {
+  router.push(`/${locale}/dashboard`);
+}
+
   };
 
   return (
