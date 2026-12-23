@@ -1275,13 +1275,16 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
             </div>
 
             <div className="p-6 bg-slate-900/80 border border-slate-800/80 rounded-2xl shadow-lg">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">🤖</span>
-                  <h3 className="text-base font-bold text-white">{t.addHabitTitle} ({selectedDay})</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-lg shrink-0">🤖</span>
+                  <h3 className="text-base font-bold text-white leading-snug">
+                    {t.addHabitTitle}{" "}
+                    <span className="text-cyan-400 whitespace-nowrap">({selectedDay})</span>
+                  </h3>
                 </div>
-                <span className="text-xs font-bold text-cyan-400">
-                  ({currentDayHabits.length}/{getPlanLimit(userPlan)} {isTr ? "Rutin" : "Routines"})
+                <span className="text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/20 whitespace-nowrap shrink-0">
+                  {currentDayHabits.length}/{getPlanLimit(userPlan)} {isTr ? "Rutin" : "Routines"}
                 </span>
               </div>
               <form onSubmit={handleAddHabitAl} className="flex flex-col sm:flex-row gap-3">
@@ -1291,12 +1294,12 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   placeholder={t.taskTitlePlaceholder}
                   value={newHabitTitle}
                   onChange={(e) => setNewHabitTitle(e.target.value)}
-                  className="flex-1 px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition truncate"
+                  className="flex-1 min-w-0 px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition"
                 />
                 <button
                   type="submit"
                   disabled={aiScheduling}
-                  className="px-6 py-3.5 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-bold rounded-xl text-xs shadow-lg shadow-cyan-500/20 transition hover:opacity-95 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                  className="px-5 py-3 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-bold rounded-xl text-xs shadow-lg shadow-cyan-500/20 transition hover:opacity-95 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   {aiScheduling ? <span>{t.addingAl}</span> : <span>{t.addHabitBtn}</span>}
                 </button>
@@ -1718,24 +1721,23 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 bg-slate-950 px-3 py-2 border border-slate-800 rounded-xl shrink-0">
-  <span className={`text-xs font-bold whitespace-nowrap ${!isAnnual ? "text-cyan-400" : "text-slate-400"}`}>
-    {t.monthly}
-  </span>
-  <button
-    type="button"
-    onClick={() => setIsAnnual(!isAnnual)}
-    className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${isAnnual ? "bg-emerald-500" : "bg-slate-800"}`}
-  >
-    <div className={`w-4 h-4 rounded-full bg-white transition-transform ${isAnnual ? "translate-x-6" : "translate-x-0"}`} />
-  </button>
-  <span className={`text-xs font-bold flex items-center gap-1.5 whitespace-nowrap ${isAnnual ? "text-emerald-400" : "text-slate-400"}`}>
-    <span>{t.annual}</span>
-    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 whitespace-nowrap">
-      {t.save20}
-    </span>
-  </span>
-</div>
-
+                  <span className={`text-xs font-bold whitespace-nowrap ${!isAnnual ? "text-cyan-400" : "text-slate-400"}`}>
+                    {t.monthly}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsAnnual(!isAnnual)}
+                    className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer shrink-0 ${isAnnual ? "bg-emerald-500" : "bg-slate-800"}`}
+                  >
+                    <div className={`w-4 h-4 rounded-full bg-white transition-transform ${isAnnual ? "translate-x-6" : "translate-x-0"}`} />
+                  </button>
+                  <span className={`text-xs font-bold flex items-center gap-1.5 whitespace-nowrap ${isAnnual ? "text-emerald-400" : "text-slate-400"}`}>
+                    <span>{t.annual}</span>
+                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 whitespace-nowrap">
+                      {t.save20}
+                    </span>
+                  </span>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
