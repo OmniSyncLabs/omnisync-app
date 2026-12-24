@@ -38,7 +38,7 @@ const CONTENT = {
     resendBtn: "Doğrulama E-postasını Tekrar Gönder",
     resendingBtn: "Tekrar Gönderiliyor...",
     backToLogin: "Giriş Ekranına Dön",
-    step1Title: "OmniSync ile ana hedefin nedir?",
+    step1Title: "Akeon ile ana hedefin nedir?",
     step1Sub: "Sana özel bir deneyim hazırlayabilmemiz için birini seç.",
     step1Options: [
       "Günlük disiplin ve düzen kazanmak",
@@ -86,7 +86,7 @@ const CONTENT = {
     resendBtn: "Resend Verification Email",
     resendingBtn: "Resending...",
     backToLogin: "Back to Login",
-    step1Title: "What is your main goal with OmniSync?",
+    step1Title: "What is your main goal with Akeon?",
     step1Sub: "Choose one so we can tailor your experience.",
     step1Options: [
       "Build daily discipline and routine",
@@ -305,7 +305,7 @@ export default function SignupPage() {
         {/* LOGO VE İLERLEME ÇUBUĞU */}
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            OmniSync
+            Akeon
           </h1>
           {!verificationSent && (
             <div className="flex justify-center gap-2 mt-3">
