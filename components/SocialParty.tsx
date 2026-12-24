@@ -76,7 +76,7 @@ export default function SocialParty({
   const [isRunning, setIsRunning] = useState(false);
   const [copied, setCopied] = useState(false);
   const [participants, setParticipants] = useState<Participant[]>(INITIAL_PARTICIPANTS);
-  const roomCode = "OMNI-204";
+  const roomCode = "AKEON-204";
 
   const totalSeconds = mode === "focus" ? 25 * 60 : 5 * 60;
   const progress = ((totalSeconds - secondsLeft) / totalSeconds) * 100;
