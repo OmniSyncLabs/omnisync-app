@@ -239,7 +239,7 @@ export default function DashboardPage() {
     setBtError("");
     setBtDemoActive(true);
     setBtConnected(true);
-    setBtDeviceName("OmniSync Demo Sensor");
+    setBtDeviceName("Akeon Demo Sensor");
     setBtLiveBpm(72);
     setBtLiveHrv(833);
     setHrvScore(72);
@@ -576,10 +576,10 @@ export default function DashboardPage() {
 
     if (apiKey) {
       try {
-        console.log("🚀 [OmniSync AI Debug] Gemini Odak Analizi İsteği Gönderiliyor...");
+        console.log("🚀 [Akeon AI Debug] Gemini Odak Analizi İsteği Gönderiliyor...");
         const habitDescriptions = dayHabits.map(h => `${h.title} (Beyin Yükü: ${h.level}/5, Saat: ${h.suggestedTime})`).join(", ");
         const prompt = `
-Sen OmniSync uygulamasının nöro-bilişsel AI analizörüsün.
+Sen Akeon uygulamasının nöro-bilişsel AI analizörüsün.
 Kullanıcının bugünkü görev listesi ve yoğunluğu: [${habitDescriptions}].
 Günün görev çeşitliliğini, ders/iş yükünü, dinlenme aralıklarını ve zorluk derecelerini dikkate alarak kullanıcının bugünkü "Zihinsel Odak Seviyesini" (1 ile 5 arasında tam sayı) belirle.
 SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
@@ -592,10 +592,10 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         });
 
         if (!res.ok) {
-          console.warn(`⚠️ [OmniSync AI Debug] Gemini Odak Analizi API isteği başarısız oldu (Status: ${res.status}). Fallback hesaplaması devreye giriyor.`);
+          console.warn(`⚠️ [Akeon AI Debug] Gemini Odak Analizi API isteği başarısız oldu (Status: ${res.status}). Fallback hesaplaması devreye giriyor.`);
         } else {
           const data = await res.json();
-          console.log("🟢 [OmniSync AI Debug] Gemini Odak Yanıtı:", data);
+          console.log("🟢 [Akeon AI Debug] Gemini Odak Yanıtı:", data);
 
           const scoreStr = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           const parsed = parseInt(scoreStr, 10);
@@ -606,7 +606,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
           }
         }
       } catch (err) {
-        console.error("❌ [OmniSync AI Debug] AI Odak Analiz hatası:", err);
+        console.error("❌ [Akeon AI Debug] AI Odak Analiz hatası:", err);
       }
     }
 
@@ -629,7 +629,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (apiKey) {
       try {
-        console.log("🚀 [OmniSync AI Debug] Gemini Canlı Tip İsteği Gönderiliyor...");
+        console.log("🚀 [Akeon AI Debug] Gemini Canlı Tip İsteği Gönderiliyor...");
         const prompt = `Kullanıcının AI tarafından analiz edilmiş anlık zihinsel odak seviyesi: ${level}/5. Bu seviyedeki bir öğrenci/çalışan için tam şu an uygulanabilecek 1-2 cümlelik kişiselleştirilmiş, eyleme geçirici, özgün bir AI ritim ve odak tavsiyesi üret. Sadece tavsiye metnini yaz.`;
         
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
@@ -639,10 +639,10 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         });
 
         if (!res.ok) {
-          console.warn(`⚠️ [OmniSync AI Debug] Gemini Tip API isteği başarısız oldu (Status: ${res.status}). Fallback tip devreye giriyor.`);
+          console.warn(`⚠️ [Akeon AI Debug] Gemini Tip API isteği başarısız oldu (Status: ${res.status}). Fallback tip devreye giriyor.`);
         } else {
           const data = await res.json();
-          console.log("🟢 [OmniSync AI Debug] Gemini Tip Yanıtı:", data);
+          console.log("🟢 [Akeon AI Debug] Gemini Tip Yanıtı:", data);
 
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           if (text) {
@@ -652,7 +652,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
           }
         }
       } catch (err) {
-        console.error("❌ [OmniSync AI Debug] AI Tip alma hatası:", err);
+        console.error("❌ [Akeon AI Debug] AI Tip alma hatası:", err);
       }
     }
     const fallbackTips: Record<number, string> = {
@@ -1114,14 +1114,14 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     let generatedTaskTip = "";
 
     try {
-      console.log("🚀 [OmniSync AI Debug] Gemini Planlama İsteği Gönderiliyor. Görev:", cleanTitle);
+      console.log("🚀 [Akeon AI Debug] Gemini Planlama İsteği Gönderiliyor. Görev:", cleanTitle);
 
       const result: any = await generateGeminiPlan(cleanTitle, userPlan);
 
       if (!result?.success) {
-        console.warn("⚡ [OmniSync AI Debug] Gemini Planlama hatası:", result?.error);
+        console.warn("⚡ [Akeon AI Debug] Gemini Planlama hatası:", result?.error);
       } else if (result?.data) {
-        console.log("🟢 [OmniSync AI Debug] Gemini Planlama Yanıtı:", result.data);
+        console.log("🟢 [Akeon AI Debug] Gemini Planlama Yanıtı:", result.data);
 
         if (result.data.timeSlot) {
           finalTimeSlot = result.data.timeSlot.replace(/\./g, ":");
@@ -1135,7 +1135,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         }
       }
     } catch (err) {
-      console.error("❌ [OmniSync AI Debug] AI Akıllı Analiz hatası:", err);
+      console.error("❌ [Akeon AI Debug] AI Akıllı Analiz hatası:", err);
     } finally {
       if (!finalTimeSlot) {
         const durationMinutes = detectedDuration || (isSleepTask ? 480 : 60);
@@ -1199,7 +1199,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
           <div className="mb-8 flex items-center justify-between pt-2 md:pt-0">
             <div>
               <h1 className="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">
-                OmniSync
+                Akeon
               </h1>
               <p className="text-[11px] text-slate-400 font-medium mt-1">
                 {isTr ? "Kişisel Ritim & AI Disiplin" : "Personal Rhythm & AI Focus"}
@@ -2507,7 +2507,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                 </button>
                 {openSettingPanel === "support" && (
                   <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl text-[11px] text-slate-300">
-                    {isTr ? "Destek için: support@omnisync.app adresine yazabilirsin." : "For support, reach out to support@omnisync.app."}
+                    {isTr ? "Destek için: support@akeon.app adresine yazabilirsin." : "For support, reach out to support@akeon.app."}
                   </div>
                 )}
               </div>
@@ -2754,8 +2754,8 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   className="w-full rounded-xl border border-slate-700 bg-slate-800 p-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"
                 >
                   <option value="free">Basic (Günlük Max 4 Rutin)</option>
-                  <option value="pro">OmniSync Pro (Günlük Max 10 Rutin)</option>
-                  <option value="plus">OmniSync Plus (Günlük Max 25 Rutin)</option>
+                  <option value="pro">Akeon Pro (Günlük Max 10 Rutin)</option>
+                  <option value="plus">Akeon Plus (Günlük Max 25 Rutin)</option>
                 </select>
               </div>
 
@@ -2908,7 +2908,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
                 {isTr
-                  ? `${userPlan.toUpperCase()} planındaki avantajlarını kaybedeceksin. OmniSync'i geliştirmemiz için neden plan düşürmek istediğini paylaşır mısın?`
+                  ? `${userPlan.toUpperCase()} planındaki avantajlarını kaybedeceksin. Akeon'u geliştirmemiz için neden plan düşürmek istediğini paylaşır mısın?`
                   : `You'll lose access to your ${userPlan.toUpperCase()} perks. Could you tell us why you're downgrading?`}
               </p>
             </div>
