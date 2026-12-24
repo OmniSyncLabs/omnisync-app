@@ -19,10 +19,110 @@ const ALLOWED_DOMAINS = [
   "yopmail.com",
 ];
 
+const CONTENT = {
+  tr: {
+    invalidEmail: "Lütfen geçerli bir e-posta adresi giriniz.",
+    invalidDomainExt: "Güvenlik nedeniyle sadece geçerli bir .com e-posta adresi kullanabilirsiniz.",
+    untrustedDomain:
+      "Yalnızca Gmail, Outlook, Hotmail, Yahoo veya iCloud gibi güvenilir e-posta sağlayıcılarıyla kayıt olunabilir.",
+    alreadyRegistered: "Bu e-posta adresi zaten kayıtlı!",
+    invalidEmailGeneric: "Geçersiz e-posta adresi.",
+    networkError: "Ağ hatası oluştu. Lütfen bağlantınızı kontrol edin.",
+    resendSuccess: "Doğrulama bağlantısı tekrar gönderildi! Gelen kutunu ve spam klasörünü kontrol et.",
+    resendError: "E-posta tekrar gönderilirken bir hata oluştu.",
+    verifyTitle: "E-postanı Doğrula",
+    verifySentPrefix: "",
+    verifySentSuffix: "adresine bir doğrulama bağlantısı gönderdik.",
+    verifyHint:
+      "Hesabını aktif edip devam etmek için lütfen gelen kutundaki linke tıkla. Maili göremiyorsan Spam / Gereksiz klasörünü kontrol et.",
+    resendBtn: "Doğrulama E-postasını Tekrar Gönder",
+    resendingBtn: "Tekrar Gönderiliyor...",
+    backToLogin: "Giriş Ekranına Dön",
+    step1Title: "OmniSync ile ana hedefin nedir?",
+    step1Sub: "Sana özel bir deneyim hazırlayabilmemiz için birini seç.",
+    step1Options: [
+      "Günlük disiplin ve düzen kazanmak",
+      "Odaklanmayı artırmak ve ertelemeyi bırakmak",
+      "Spor ve kişisel hedeflerimi takip etmek",
+      "Zamanı daha verimli yönetmek",
+    ],
+    step2Title: "Günde bu hedefe ne kadar zaman ayırabilirsin?",
+    step2Sub: "Ritmini adım adım inşa edeceğiz.",
+    step2Options: [
+      "Günde 10-15 Dakika (Hızlı ve etkili)",
+      "Günde 30 Dakika (Dengeli odaklanma)",
+      "Günde 1 Saat+ (Yoğun ve kararlı çalışma)",
+    ],
+    prevStep: "← Önceki Soruya Dön",
+    step3Title: "Harika! Hesabını oluşturalım",
+    googleBtn: "Google ile Devam Et",
+    orEmail: "veya e-posta ile",
+    fullNameLabel: "Ad Soyad",
+    fullNamePlaceholder: "Adınız Soyadınız",
+    emailLabel: "E-Posta Adresi",
+    emailPlaceholder: "ornek@gmail.com",
+    emailHint: "Sadece Gmail, Outlook, Yahoo veya iCloud gibi güvenilir .com e-postaları kabul edilir.",
+    passwordLabel: "Şifre",
+    submitBtn: "Kayıt Ol ve Ritim Testine Başla →",
+    submittingBtn: "Hesabınız Oluşturuluyor...",
+    haveAccount: "Zaten hesabınız var mı?",
+    loginLink: "Giriş Yap",
+  },
+  en: {
+    invalidEmail: "Please enter a valid email address.",
+    invalidDomainExt: "For security reasons, only valid .com email addresses are allowed.",
+    untrustedDomain:
+      "Only trusted email providers such as Gmail, Outlook, Hotmail, Yahoo, or iCloud are allowed.",
+    alreadyRegistered: "This email address is already registered!",
+    invalidEmailGeneric: "Invalid email address.",
+    networkError: "Network error occurred. Please check your connection.",
+    resendSuccess: "Verification link resent! Please check your inbox and spam folder.",
+    resendError: "An error occurred while resending the verification email.",
+    verifyTitle: "Verify Your Email",
+    verifySentPrefix: "We sent a verification link to ",
+    verifySentSuffix: ".",
+    verifyHint:
+      "Click the link in your inbox to activate your account and continue. If you don't see it, check your Spam / Junk folder.",
+    resendBtn: "Resend Verification Email",
+    resendingBtn: "Resending...",
+    backToLogin: "Back to Login",
+    step1Title: "What is your main goal with OmniSync?",
+    step1Sub: "Choose one so we can tailor your experience.",
+    step1Options: [
+      "Build daily discipline and routine",
+      "Boost focus and stop procrastinating",
+      "Track fitness and personal goals",
+      "Manage time more efficiently",
+    ],
+    step2Title: "How much time can you dedicate daily?",
+    step2Sub: "We'll build your rhythm step by step.",
+    step2Options: [
+      "10-15 Minutes a day (Quick & effective)",
+      "30 Minutes a day (Balanced focus)",
+      "1 Hour+ a day (Deep & committed)",
+    ],
+    prevStep: "← Back to Previous Question",
+    step3Title: "Awesome! Let's create your account",
+    googleBtn: "Continue with Google",
+    orEmail: "or with email",
+    fullNameLabel: "Full Name",
+    fullNamePlaceholder: "Your Full Name",
+    emailLabel: "Email Address",
+    emailPlaceholder: "example@gmail.com",
+    emailHint: "Only trusted providers like Gmail, Outlook, Yahoo, or iCloud are accepted.",
+    passwordLabel: "Password",
+    submitBtn: "Sign Up & Start Rhythm Test →",
+    submittingBtn: "Creating Your Account...",
+    haveAccount: "Already have an account?",
+    loginLink: "Sign In",
+  },
+};
+
 export default function SignupPage() {
   const router = useRouter();
   const params = useParams();
-  const locale = (params?.locale as string) || "tr";
+  const locale = ((params?.locale as string) === "en" ? "en" : "tr") as "tr" | "en";
+  const t = CONTENT[locale];
 
   const [step, setStep] = useState(1);
   const [goal, setGoal] = useState("");
@@ -42,20 +142,17 @@ export default function SignupPage() {
     const cleanEmail = emailStr.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(cleanEmail)) {
-      return { isValid: false, error: "Lütfen geçerli bir e-posta adresi giriniz." };
+      return { isValid: false, error: t.invalidEmail };
     }
 
     const domain = cleanEmail.split("@")[1];
     if (!domain.endsWith(".com") && !domain.endsWith(".net") && !domain.endsWith(".org")) {
-      return { isValid: false, error: "Güvenlik nedeniyle sadece geçerli bir .com e-posta adresi kullanabilirsiniz." };
+      return { isValid: false, error: t.invalidDomainExt };
     }
 
     const isTrusted = ALLOWED_DOMAINS.includes(domain);
     if (!isTrusted) {
-      return {
-        isValid: false,
-        error: "Yalnızca Gmail, Outlook, Hotmail, Yahoo veya iCloud gibi güvenilir e-posta sağlayıcılarıyla kayıt olunabilir.",
-      };
+      return { isValid: false, error: t.untrustedDomain };
     }
 
     return { isValid: true };
@@ -81,10 +178,12 @@ export default function SignupPage() {
 
   useEffect(() => {
     const checkUserAndRedirect = async () => {
-      const params = new URLSearchParams(window.location.search);
+      const urlParams = new URLSearchParams(window.location.search);
 
-      if (params.get("auth") === "google_success") {
-        const { data: { user } } = await supabase.auth.getUser();
+      if (urlParams.get("auth") === "google_success") {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
 
         if (user) {
           const createdAt = new Date(user.created_at).getTime();
@@ -111,7 +210,7 @@ export default function SignupPage() {
 
     const emailCheck = validateTrustedEmail(email);
     if (!emailCheck.isValid) {
-      setErrorMsg(emailCheck.error || "Geçersiz e-posta adresi.");
+      setErrorMsg(emailCheck.error || t.invalidEmailGeneric);
       setLoading(false);
       return;
     }
@@ -134,7 +233,7 @@ export default function SignupPage() {
 
       if (error) {
         if (error.message.includes("User already registered")) {
-          setErrorMsg("Bu e-posta adresi zaten kayıtlı!");
+          setErrorMsg(t.alreadyRegistered);
         } else {
           setErrorMsg(error.message);
         }
@@ -149,7 +248,6 @@ export default function SignupPage() {
           localStorage.setItem("omni_user_plan", "free");
         }
 
-        // E-posta doğrulama açıksa Supabase session döndürmez -> Doğrulama ekranını göster
         if (!data.session) {
           setVerificationSent(true);
           setLoading(false);
@@ -159,8 +257,8 @@ export default function SignupPage() {
         setLoading(false);
         router.push(`/${locale}/onboarding`);
       }
-    } catch (err: any) {
-      setErrorMsg("Ağ hatası oluştu. Lütfen bağlantınızı kontrol edin.");
+    } catch {
+      setErrorMsg(t.networkError);
       setLoading(false);
     }
   };
@@ -182,10 +280,10 @@ export default function SignupPage() {
       if (error) {
         setErrorMsg(error.message);
       } else {
-        setResendSuccess("Doğrulama bağlantısı tekrar gönderildi! Gelen kutunu ve spam klasörünü kontrol et.");
+        setResendSuccess(t.resendSuccess);
       }
-    } catch (err: any) {
-      setErrorMsg("E-posta tekrar gönderilirken bir hata oluştu.");
+    } catch {
+      setErrorMsg(t.resendError);
     } finally {
       setResending(false);
     }
@@ -194,7 +292,16 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white p-4 relative overflow-hidden">
       <div className="w-full max-w-lg bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-8 shadow-2xl z-10">
-        
+        {/* Dil Değiştirici */}
+        <div className="flex justify-end mb-2">
+          <Link
+            href={`/${locale === "tr" ? "en" : "tr"}/signup`}
+            className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-300 transition"
+          >
+            {locale === "tr" ? "🇬🇧 EN" : "🇹🇷 TR"}
+          </Link>
+        </div>
+
         {/* LOGO VE İLERLEME ÇUBUĞU */}
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
@@ -214,36 +321,31 @@ export default function SignupPage() {
           )}
         </div>
 
-        {/* HATA MESAJI */}
         {errorMsg && (
           <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm font-medium border-l-4 border-l-red-500">
             {errorMsg}
           </div>
         )}
 
-        {/* BAŞARI MESAJI (TEKRAR GÖNDERME) */}
         {resendSuccess && (
           <div className="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-400 text-sm font-medium border-l-4 border-l-emerald-500">
             {resendSuccess}
           </div>
         )}
 
-        {/* E-POSTA DOĞRULAMA EKRANI */}
         {verificationSent ? (
           <div className="space-y-5 text-center py-2">
             <div className="w-16 h-16 mx-auto rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-3xl shadow-lg shadow-cyan-500/10">
               📩
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl font-bold text-white">
-                E-postanı Doğrula
-              </h2>
+              <h2 className="text-xl font-bold text-white">{t.verifyTitle}</h2>
               <p className="text-sm text-slate-300 leading-relaxed">
-                <span className="text-cyan-400 font-semibold">{email}</span> adresine bir doğrulama bağlantısı gönderdik.
+                {t.verifySentPrefix}
+                <span className="text-cyan-400 font-semibold">{email}</span>{" "}
+                {t.verifySentSuffix}
               </p>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Hesabını aktif edip devam etmek için lütfen gelen kutundaki linke tıkla. Maili göremiyorsan <b>Spam / Gereksiz</b> klasörünü kontrol et.
-              </p>
+              <p className="text-xs text-slate-400 leading-relaxed">{t.verifyHint}</p>
             </div>
 
             <div className="space-y-3 pt-2">
@@ -253,34 +355,26 @@ export default function SignupPage() {
                 disabled={resending}
                 className="w-full py-3 bg-slate-950 hover:bg-slate-800 border border-slate-700 text-cyan-400 font-semibold rounded-xl text-sm transition disabled:opacity-50 cursor-pointer"
               >
-                {resending ? "Tekrar Gönderiliyor..." : "Doğrulama E-postasını Tekrar Gönder"}
+                {resending ? t.resendingBtn : t.resendBtn}
               </button>
 
               <Link
                 href={`/${locale}`}
                 className="block w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl text-sm shadow-lg shadow-cyan-500/20 transition"
               >
-                Giriş Ekranına Dön
+                {t.backToLogin}
               </Link>
             </div>
           </div>
         ) : (
           <>
-            {/* ADIM 1: HEDEF SEÇİMİ */}
             {step === 1 && (
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold text-center text-slate-100 mb-2">
-                  OmniSync ile ana hedefin nedir?
+                  {t.step1Title}
                 </h2>
-                <p className="text-xs text-slate-400 text-center mb-6">
-                  Sana özel bir deneyim hazırlayabilmemiz için birini seç.
-                </p>
-                {[
-                  "Günlük disiplin ve düzen kazanmak",
-                  "Odaklanmayı artırmak ve ertelemeyi bırakmak",
-                  "Spor ve kişisel hedeflerimi takip etmek",
-                  "Zamanı daha verimli yönetmek",
-                ].map((option) => (
+                <p className="text-xs text-slate-400 text-center mb-6">{t.step1Sub}</p>
+                {t.step1Options.map((option) => (
                   <button
                     key={option}
                     onClick={() => {
@@ -296,20 +390,13 @@ export default function SignupPage() {
               </div>
             )}
 
-            {/* ADIM 2: ZAMAN AYIRMA */}
             {step === 2 && (
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold text-center text-slate-100 mb-2">
-                  Günde bu hedefe ne kadar zaman ayırabilirsin?
+                  {t.step2Title}
                 </h2>
-                <p className="text-xs text-slate-400 text-center mb-6">
-                  Ritmini adım adım inşa edeceğiz.
-                </p>
-                {[
-                  "Günde 10-15 Dakika (Hızlı ve etkili)",
-                  "Günde 30 Dakika (Dengeli odaklanma)",
-                  "Günde 1 Saat+ (Yoğun ve kararlı çalışma)",
-                ].map((option) => (
+                <p className="text-xs text-slate-400 text-center mb-6">{t.step2Sub}</p>
+                {t.step2Options.map((option) => (
                   <button
                     key={option}
                     onClick={() => {
@@ -326,16 +413,15 @@ export default function SignupPage() {
                   onClick={() => setStep(1)}
                   className="text-xs text-slate-500 hover:text-slate-300 w-full text-center mt-4 cursor-pointer"
                 >
-                  ← Önceki Soruya Dön
+                  {t.prevStep}
                 </button>
               </div>
             )}
 
-            {/* ADIM 3: KAYIT FORMU */}
             {step === 3 && (
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold text-center text-slate-100 mb-2">
-                  Harika! Hesabını oluşturalım
+                  {t.step3Title}
                 </h2>
 
                 <button
@@ -361,50 +447,48 @@ export default function SignupPage() {
                       d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                     />
                   </svg>
-                  Google ile Devam Et
+                  {t.googleBtn}
                 </button>
 
                 <div className="flex items-center my-4">
                   <div className="flex-grow border-t border-slate-800"></div>
-                  <span className="px-3 text-xs text-slate-500 uppercase">veya e-posta ile</span>
+                  <span className="px-3 text-xs text-slate-500 uppercase">{t.orEmail}</span>
                   <div className="flex-grow border-t border-slate-800"></div>
                 </div>
 
                 <form onSubmit={handleSignup} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Ad Soyad
+                      {t.fullNameLabel}
                     </label>
                     <input
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Adınız Soyadınız"
+                      placeholder={t.fullNamePlaceholder}
                       className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:border-cyan-500 text-slate-100 text-sm transition"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      E-Posta Adresi
+                      {t.emailLabel}
                     </label>
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="ornek@gmail.com"
+                      placeholder={t.emailPlaceholder}
                       className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:border-cyan-500 text-slate-100 text-sm transition"
                     />
-                    <span className="text-[10px] text-slate-500 mt-1 block">
-                      Sadece Gmail, Outlook, Yahoo veya iCloud gibi güvenilir .com e-postaları kabul edilir.
-                    </span>
+                    <span className="text-[10px] text-slate-500 mt-1 block">{t.emailHint}</span>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Şifre
+                      {t.passwordLabel}
                     </label>
                     <input
                       type="password"
@@ -422,16 +506,16 @@ export default function SignupPage() {
                     disabled={loading}
                     className="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition disabled:opacity-50 mt-2 cursor-pointer"
                   >
-                    {loading ? "Hesabınız Oluşturuluyor..." : "Kayıt Ol ve Ritim Testine Başla →"}
+                    {loading ? t.submittingBtn : t.submitBtn}
                   </button>
                 </form>
               </div>
             )}
 
             <div className="mt-6 text-center text-xs text-slate-400">
-              Zaten hesabınız var mı?{" "}
+              {t.haveAccount}{" "}
               <Link href={`/${locale}`} className="text-cyan-400 hover:underline font-medium">
-                Giriş Yap
+                {t.loginLink}
               </Link>
             </div>
           </>
