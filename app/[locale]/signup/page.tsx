@@ -380,7 +380,7 @@ export default function SignupPage() {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Ahmet Kaan"
+                      placeholder="Adınız Soyadınız"
                       className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:border-cyan-500 text-slate-100 text-sm transition"
                     />
                   </div>
@@ -394,7 +394,7 @@ export default function SignupPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="ahmet@gmail.com"
+                      placeholder="ornek@gmail.com"
                       className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:border-cyan-500 text-slate-100 text-sm transition"
                     />
                     <span className="text-[10px] text-slate-500 mt-1 block">
