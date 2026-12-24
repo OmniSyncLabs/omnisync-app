@@ -20,7 +20,7 @@ const CONTENT = {
     googleError: "Google ile giriş yapılırken bir hata oluştu.",
     noAccount: "Hesabınız yok mu?",
     signUp: "Kayıt Ol",
-    discoverBtn: "OmniSync Nasıl Çalışır? (Keşfet)",
+    discoverBtn: "Akeon Nasıl Çalışır? (Keşfet)",
     privacy: "Gizlilik Politikası",
     terms: "Kullanım Koşulları",
     back: "← Geri",
@@ -37,7 +37,7 @@ const CONTENT = {
         icon: "🧠",
         badge: "AI Ritim Motoru",
         title: "Gününe Değil, Zihinsel Enerjine Göre Planla",
-        desc: "OmniSync, gün içindeki odak zirvelerini ve enerji düşüşlerini analiz eder. Ağır görevleri en verimli saatlerine otomatik yerleştirir.",
+        desc: "Akeon, gün içindeki odak zirvelerini ve enerji düşüşlerini analiz eder. Ağır görevleri en verimli saatlerine otomatik yerleştirir.",
         accent: "border-cyan-500/30 text-cyan-300",
         image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1600&q=85",
       },
@@ -81,7 +81,7 @@ const CONTENT = {
     googleError: "An error occurred while signing in with Google.",
     noAccount: "Don't have an account?",
     signUp: "Sign Up",
-    discoverBtn: "How OmniSync Works (Explore)",
+    discoverBtn: "How Akeon Works (Explore)",
     privacy: "Privacy Policy",
     terms: "Terms of Service",
     back: "← Back",
@@ -98,7 +98,7 @@ const CONTENT = {
         icon: "🧠",
         badge: "AI Rhythm Engine",
         title: "Plan Around Your Mental Energy, Not Just the Clock",
-        desc: "OmniSync analyzes your focus peaks and energy dips throughout the day, automatically scheduling heavy tasks when you're sharpest.",
+        desc: "Akeon analyzes your focus peaks and energy dips throughout the day, automatically scheduling heavy tasks when you're sharpest.",
         accent: "border-cyan-500/30 text-cyan-300",
         image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1600&q=85",
       },
@@ -240,7 +240,7 @@ export default function LoginPage() {
 
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-            OmniSync
+            Akeon
           </h1>
           <p className="text-slate-400 text-sm mt-2">{t.subtitle}</p>
         </div>
