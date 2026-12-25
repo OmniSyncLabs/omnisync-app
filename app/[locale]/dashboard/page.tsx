@@ -626,9 +626,8 @@ export default function DashboardPage() {
         .replace(/ö/g, "o").replace(/Ö/g, "O")
         .replace(/ç/g, "c").replace(/Ç/g, "C");
 
-    try {
+        try {
       const jsPDF = await loadJsPdf();
-            const jsPDF = await loadJsPdf();
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       let y = 20;
 
@@ -719,11 +718,11 @@ export default function DashboardPage() {
 
       const filePrefix = isTr ? "Akeon-HRV-Raporu" : "Akeon-HRV-Report";
       doc.save(`${filePrefix}-${new Date().toISOString().slice(0, 10)}.pdf`);
-
     } catch (err) {
       console.error("PDF olusturma hatasi:", err);
       alert(isTr ? "PDF olusturulamadi, lutfen tekrar deneyin." : "Could not generate PDF, please try again.");
     }
+
   };
 
 
