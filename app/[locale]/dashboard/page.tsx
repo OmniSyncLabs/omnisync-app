@@ -545,13 +545,67 @@ export default function DashboardPage() {
   };
 
   const burnoutStatus = getBurnoutStatus();
-  // HRV & Sağlık PDF Raporu İndir (Plus)
-  const handleExportHrvPdf = () => {
+    // HRV & Sağlık PDF Raporu İndir (Plus) - Doğrudan PDF + Dinamik Özet
+  const handleExportHrvPdf = async () => {
     if (userPlan !== "plus") {
       setShowUpgradeModal(true);
       return;
     }
 
+    // 1. Dinamik Rapor Özeti Oluştur
+    let dynamicSummary = "";
+    if (hrvHistory.length === 0) {
+      dynamicSummary = isTr
+        ? "Henüz kayıtlı nabız veya HRV ölçümü bulunmuyor. Bluetooth sensör veya saat bağladığınızda ölçümleriniz otomatik olarak analiz edilip bu alanda özetlenecektir."
+        : "No heart rate or HRV measurements recorded yet. Connect a Bluetooth sensor or wearable to generate personalized insights here.";
+    } else {
+      const avgBpm = Math.round(
+        hrvHistory.reduce((s, d) => s + d.bpm, 0) / hrvHistory.length
+      );
+      const minBpm = Math.min(...hrvHistory.map((d) => d.bpm));
+      const maxBpm = Math.max(...hrvHistory.map((d) => d.bpm));
+      const hrvDays = hrvHistory.filter((d) => d.hrvMs != null);
+      const avgHrv =
+        hrvDays.length > 0
+          ? Math.round(hrvDays.reduce((s, d) => s + (d.hrvMs || 0), 0) / hrvDays.length)
+          : null;
+
+      if (isTr) {
+        dynamicSummary = `Toplam ${hrvHistory.length} günlük verinize göre ortalama nabzınız ${avgBpm} bpm (en düşük ${minBpm} bpm, en yüksek ${maxBpm} bpm) olarak ölçüldü.`;
+        if (avgHrv !== null) {
+          dynamicSummary += ` Ortalama RR-Aralığı (HRV) değeriniz ${avgHrv} ms seviyesinde.`;
+        }
+        if (burnoutStatus.ready) {
+          if (burnoutStatus.level === "high") {
+            dynamicSummary += ` Son 3 günlük trendinizde belirgin bir düşüş (${burnoutStatus.trend} ms) var; vücudunuz yorgunluk sinyali veriyor. Önümüzdeki 24-48 saat ağır görevleri hafifletip uyku ve dinlenmeye öncelik vermeniz önerilir.`;
+          } else if (burnoutStatus.level === "medium") {
+            dynamicSummary += ` Son 3 günlük eğilimde hafif bir yorgunluk (${burnoutStatus.trend > 0 ? "+" : ""}${burnoutStatus.trend} ms) gözlemleniyor. Mola aralıklarını koruyup kafein saatine dikkat etmek toparlanmanızı hızlandıracaktır.`;
+          } else {
+            dynamicSummary += ` Toparlanma dengeniz oldukça iyi ve stabil görünüyor. Mevcut rutin temponuzu ve odak bloklarınızı güvenle sürdürebilirsiniz.`;
+          }
+        } else {
+          dynamicSummary += ` 3 günlük tükenmişlik risk analizinin tamamlanması için ${Math.max(0, 3 - hrvDays.length)} günlük daha HRV ölçümü gerekiyor.`;
+        }
+      } else {
+        dynamicSummary = `Based on ${hrvHistory.length} day(s) of data, your average heart rate is ${avgBpm} bpm (min ${minBpm}, max ${maxBpm}).`;
+        if (avgHrv !== null) {
+          dynamicSummary += ` Your average RR-Interval (HRV) is ${avgHrv} ms.`;
+        }
+        if (burnoutStatus.ready) {
+          if (burnoutStatus.level === "high") {
+            dynamicSummary += ` Your 3-day trend shows a notable drop (${burnoutStatus.trend} ms), indicating elevated fatigue. Prioritize rest and reduce heavy tasks over the next 24-48 hours.`;
+          } else if (burnoutStatus.level === "medium") {
+            dynamicSummary += ` A mild fatigue trend (${burnoutStatus.trend > 0 ? "+" : ""}${burnoutStatus.trend} ms) was detected. Keep your breaks consistent and protect your sleep.`;
+          } else {
+            dynamicSummary += ` Your recovery balance looks strong and stable. You can safely maintain your current routine pace.`;
+          }
+        } else {
+          dynamicSummary += ` ${Math.max(0, 3 - hrvDays.length)} more day(s) of HRV data are needed for the full 3-day burnout analysis.`;
+        }
+      }
+    }
+
+    // 2. HTML İçeriğini Hazırla
     const rows = hrvHistory
       .map(
         (d) =>
@@ -564,55 +618,71 @@ export default function DashboardPage() {
       )
       .join("");
 
-    const win = window.open("", "_blank");
-    if (!win) return;
+    const container = document.createElement("div");
+    container.style.padding = "28px";
+    container.style.fontFamily = "Arial, sans-serif";
+    container.style.color = "#0f172a";
+    container.style.background = "#ffffff";
+    container.innerHTML = `
+      <h1 style="margin:0 0 6px 0;color:#0891b2;font-size:22px;">Akeon — HRV & Sağlık Raporu</h1>
+      <div style="font-size:12px;color:#475569;margin-bottom:20px;">
+        Kullanıcı: <b>${userName}</b> (${userEmail}) • Tarih: ${new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US")}
+      </div>
+      <div style="padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;margin-bottom:18px;">
+        <b>3 Günlük Tükenmişlik Durumu:</b> ${
+          burnoutStatus.ready
+            ? `${burnoutStatus.level.toUpperCase()} (Ort. RR: ${burnoutStatus.avgHrv} ms, Değişim: ${burnoutStatus.trend} ms)`
+            : "Kalibrasyon sürüyor (en az 3 günlük veri gerekli)"
+        }
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr>
+            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Tarih</th>
+            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Ort. Nabız</th>
+            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Ort. RR-Aralığı (HRV)</th>
+            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Ölçüm Sayısı</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows || `<tr><td colspan="4" style="padding:12px;text-align:center;">Henüz kayıtlı HRV verisi yok.</td></tr>`}
+        </tbody>
+      </table>
+      <div style="margin-top:22px;padding:14px;background:#ecfeff;border:1px solid #a5f3fc;border-radius:8px;font-size:12.5px;line-height:1.55;">
+        <b style="color:#0e7490;display:block;margin-bottom:6px;">${isTr ? "Rapor Özeti & Değerlendirme" : "Report Summary & Evaluation"}</b>
+        ${dynamicSummary}
+      </div>
+    `;
 
-    win.document.write(`
-      <html>
-        <head>
-          <title>Akeon - HRV & Sağlık Raporu</title>
-          <style>
-            body { font-family: Arial, sans-serif; padding: 32px; color: #0f172a; }
-            h1 { margin-bottom: 4px; color: #0891b2; }
-            .meta { font-size: 12px; color: #475569; margin-bottom: 24px; }
-            table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
-            th { background: #f1f5f9; padding: 8px; border: 1px solid #cbd5e1; text-align: left; }
-            .box { margin-top: 20px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; }
-          </style>
-        </head>
-        <body>
-          <h1>Akeon — HRV & Sağlık Raporu</h1>
-          <div class="meta">
-            Kullanıcı: <b>${userName}</b> (${userEmail}) • Tarih: ${new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US")}
-          </div>
-          <div class="box">
-            <b>3 Günlük Tükenmişlik Durumu:</b> ${
-              burnoutStatus.ready
-                ? `${burnoutStatus.level.toUpperCase()} (Ort. RR: ${burnoutStatus.avgHrv} ms, Değişim: ${burnoutStatus.trend} ms)`
-                : "Kalibrasyon sürüyor (en az 3 günlük veri gerekli)"
-            }
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Tarih</th>
-                <th>Ort. Nabız</th>
-                <th>Ort. RR-Aralığı (HRV)</th>
-                <th>Ölçüm Sayısı</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows || `<tr><td colspan="4" style="padding:12px;text-align:center;">Henüz kayıtlı HRV verisi yok.</td></tr>`}
-            </tbody>
-          </table>
-          <script>
-            window.onload = function() { window.print(); };
-          </script>
-        </body>
-      </html>
-    `);
-    win.document.close();
+    // 3. html2pdf.js'i dinamik yükle ve doğrudan PDF dosyası olarak indir
+    const loadHtml2Pdf = (): Promise<any> =>
+      new Promise((resolve, reject) => {
+        if ((window as any).html2pdf) return resolve((window as any).html2pdf);
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+        script.onload = () => resolve((window as any).html2pdf);
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+
+    try {
+      const html2pdf = await loadHtml2Pdf();
+      await html2pdf()
+        .set({
+          margin: 10,
+          filename: `Akeon-HRV-Raporu-${new Date().toISOString().slice(0, 10)}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        })
+        .from(container)
+        .save();
+    } catch (err) {
+      console.error("PDF oluşturma hatası:", err);
+      alert(isTr ? "PDF oluşturulamadı, lütfen tekrar deneyin." : "Could not generate PDF, please try again.");
+    }
   };
+
 
   useEffect(() => {
     const applyUserData = (user: any) => {
