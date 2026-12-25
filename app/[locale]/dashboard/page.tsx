@@ -409,10 +409,6 @@ export default function DashboardPage() {
   const [editStart, setEditStart] = useState("08:00");
   const [editEnd, setEditEnd] = useState("09:00");
 
-  const [manualTitle, setManualTitle] = useState("");
-  const [manualStart, setManualStart] = useState("08:00");
-  const [manualEnd, setManualEnd] = useState("15:20");
-
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
   const [adminPassword, setAdminPassword] = useState<string>("");
   const [selectedAdminPlan, setSelectedAdminPlan] = useState<"free" | "pro" | "plus">("pro");
@@ -1080,53 +1076,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     });
   };
 
-  const handleAddManualBlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanTitle = manualTitle.trim().slice(0, 50);
-    if (!cleanTitle) return;
-
-    const maxAllowed = getPlanLimit(userPlan);
-    if (currentDayHabits.length >= maxAllowed) {
-      alert(isTr 
-        ? `${selectedDay} günü için ${userPlan.toUpperCase()} planında en fazla ${maxAllowed} adet rutin ekleyebilirsiniz.` 
-        : `Maximum ${maxAllowed} routines allowed per day for ${userPlan.toUpperCase()} plan.`);
-      setShowUpgradeModal(true);
-      return;
-    }
-
-    const cleanStart = normalizeTime(manualStart);
-    const cleanEnd = normalizeTime(manualEnd);
-
-    const startMin = parseMin(cleanStart);
-    const endMin = parseMin(cleanEnd);
-
-    if (startMin === endMin) {
-      alert(isTr ? "Başlangıç ve bitiş saati aynı olamaz!" : "Start and end times cannot be equal!");
-      return;
-    }
-
-    const hasOverlap = checkTimeOverlap(startMin, endMin, currentDayHabits);
-    if (hasOverlap) {
-      alert(isTr 
-        ? `Seçtiğiniz saat aralığı (${cleanStart} - ${cleanEnd}) ${selectedDay} günündeki başka bir rutin ile çakışıyor! Lütfen farklı bir saat seçin.` 
-        : `The selected time slot (${cleanStart} - ${cleanEnd}) overlaps with an existing routine on ${selectedDay}! Please choose a different time.`);
-      return;
-    }
-
-    const newBlock = {
-      id: Date.now(),
-      day: selectedDay,
-      title: cleanTitle,
-      category: isTr ? "Sabit Blok" : "Fixed Block",
-      level: 3,
-      suggestedTime: `${cleanStart} - ${cleanEnd}`,
-      completed: false,
-      isManual: true,
-    };
-
-    syncHabitsToCloud([...habits, newBlock]);
-    setManualTitle("");
-  };
 
   const parseDurationInMinutes = (title: string): number | null => {
     const tLower = title.toLowerCase();
@@ -1580,38 +1529,6 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
               </div>
             </div>
 
-            <div className="p-6 bg-slate-900/80 border border-slate-800/80 rounded-2xl shadow-lg">
-              <h3 className="text-sm font-bold text-amber-400 mb-1">🏫 Manuel Sabit Saat Ekle ({selectedDay} Günü İçin)</h3>
-              <p className="text-xs text-slate-400 mb-4">Örneğin 22:30 - 07:00 arası uyku saatini veya 08:00 - 15:20 arası okul saatini ekleyin (Max 50 karakter).</p>
-              <form onSubmit={handleAddManualBlock} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <input
-                  type="text"
-                  maxLength={50}
-                  placeholder="Etkinlik Adı (Max 50 kr.)"
-                  value={manualTitle}
-                  onChange={(e) => setManualTitle(e.target.value)}
-                  className="sm:col-span-2 px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-amber-500 transition truncate"
-                />
-                <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 px-3 py-1 rounded-xl">
-                  <input 
-                    type="time" 
-                    value={manualStart} 
-                    onChange={(e) => setManualStart(e.target.value)} 
-                    className="bg-transparent text-center text-xs text-amber-400 font-mono focus:outline-none w-full cursor-pointer" 
-                  />
-                  <span className="text-xs text-slate-500">-</span>
-                  <input 
-                    type="time" 
-                    value={manualEnd} 
-                    onChange={(e) => setManualEnd(e.target.value)} 
-                    className="bg-transparent text-center text-xs text-amber-400 font-mono focus:outline-none w-full cursor-pointer" 
-                  />
-                </div>
-                <button type="submit" className="py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs transition cursor-pointer">
-                  {isTr ? "Sabit Blok Ekle" : "Add Fixed Block"}
-                </button>
-              </form>
-            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 p-6 bg-slate-900/80 border border-slate-800/80 rounded-2xl shadow-lg">
