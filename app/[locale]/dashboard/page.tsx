@@ -2129,6 +2129,29 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                     : "HRV (Heart Rate Variability) measures millisecond (ms) variations between heartbeats to reflect your autonomic nervous system's stress and recovery balance. Higher HRV (ms) values generally indicate stronger recovery and adaptability."}
                 </p>
               </div>
+                            {/* PLUS: HRV & SAĞLIK PDF RAPORU */}
+              <div className="p-4 bg-slate-950 border border-purple-500/30 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-xs font-bold text-purple-400 uppercase tracking-wider flex items-center gap-2">
+                    📄 {isTr ? "HRV & Sağlık PDF Raporu" : "HRV & Health PDF Report"}
+                  </h4>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {isTr
+                      ? "7 günlük nabız, RR-aralığı (HRV) ve tükenmişlik özetini PDF olarak dışa aktar."
+                      : "Export your 7-day heart rate, HRV, and burnout summary as a PDF."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleExportHrvPdf}
+                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl transition cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  {userPlan === "plus"
+                    ? isTr ? "PDF Olarak İndir" : "Export PDF"
+                    : isTr ? "🔒 Plus ile İndir" : "🔒 Plus Feature"}
+                </button>
+              </div>
+
             </div>
           </div>
         )}
