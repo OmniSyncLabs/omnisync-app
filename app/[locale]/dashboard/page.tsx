@@ -129,6 +129,28 @@ export default function DashboardPage() {
   const [updateMsg, setUpdateMsg] = useState<string>("");
   const [isAnnual, setIsAnnual] = useState<boolean>(false);
 
+  // Paddle.js v2 script yükleyici
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ((window as any).Paddle) return;
+
+    const script = document.createElement("script");
+    script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+    script.async = true;
+    script.onload = () => {
+      const Paddle = (window as any).Paddle;
+      if (Paddle) {
+        if (process.env.NEXT_PUBLIC_PADDLE_ENV === "sandbox") {
+          Paddle.Environment.set("sandbox");
+        }
+        Paddle.Initialize({
+          token: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "",
+        });
+      }
+    };
+    document.head.appendChild(script);
+  }, []);
+
   const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
 
   const [healthSync, setHealthSync] = useState<boolean>(true);
@@ -918,27 +940,48 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      let checkoutUrl = '';
+      const Paddle = (window as any).Paddle;
 
-      if (targetPlan === 'plus') {
-        checkoutUrl = isAnnual 
-          ? 'https://omnisync-app.lemonsqueezy.com/checkout/buy/f46fcc91-f89d-4419-8b64-e9cf3675ee03' 
-          : 'https://omnisync-app.lemonsqueezy.com/checkout/buy/7b45f0a0-e3ca-4226-a670-edd5bd97005b';
-      } else if (targetPlan === 'pro') {
-        checkoutUrl = isAnnual 
-          ? 'https://omnisync-app.lemonsqueezy.com/checkout/buy/35c297b5-7c8a-41ee-a663-f566dae85e2a' 
-          : 'https://omnisync-app.lemonsqueezy.com/checkout/buy/50224d23-6e41-4fdd-aa5a-7e8941f7c220';
+      if (!Paddle) {
+        alert(
+          isTr
+            ? "Ödeme sistemi yükleniyor, lütfen 2 saniye sonra tekrar deneyin."
+            : "Payment system is loading, please try again in 2 seconds."
+        );
+        return;
       }
 
-      if (user) {
-        const validEmailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        if (user.email && validEmailRegex.test(user.email.trim())) {
-          checkoutUrl += `?checkout[email]=${encodeURIComponent(user.email.trim())}&checkout[custom][user_id]=${user.id}`;
-        }
+      let priceId = "";
+      if (targetPlan === "plus") {
+        priceId = isAnnual
+          ? process.env.NEXT_PUBLIC_PADDLE_PLUS_ANNUAL_PRICE_ID || ""
+          : process.env.NEXT_PUBLIC_PADDLE_PLUS_MONTHLY_PRICE_ID || "";
+      } else if (targetPlan === "pro") {
+        priceId = isAnnual
+          ? process.env.NEXT_PUBLIC_PADDLE_PRO_ANNUAL_PRICE_ID || ""
+          : process.env.NEXT_PUBLIC_PADDLE_PRO_MONTHLY_PRICE_ID || "";
       }
-      window.location.href = checkoutUrl;
+
+      if (!priceId) {
+        alert(
+          isTr
+            ? "Fiyat ID bulunamadı! Lütfen Vercel ortam değişkenlerini kontrol edin."
+            : "Price ID not found! Please check your Vercel environment variables."
+        );
+        return;
+      }
+
+      Paddle.Checkout.open({
+        items: [{ priceId, quantity: 1 }],
+        customer: user?.email ? { email: user.email } : undefined,
+        customData: user?.id ? { user_id: user.id, plan: targetPlan } : undefined,
+        settings: {
+          theme: "dark",
+          locale: isTr ? "tr" : "en",
+        },
+      });
     } catch (error) {
-      window.location.href = 'https://omnisync-app.lemonsqueezy.com/checkout/buy/50224d23-6e41-4fdd-aa5a-7e8941f7c220';
+      console.error("Paddle checkout hatası:", error);
     }
   };
 
@@ -2971,3 +3014,4 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     </div>
   );
 }
+
