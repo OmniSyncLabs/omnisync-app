@@ -1,4 +1,5 @@
 "use client";
+import { ConnectWearableButton } from "@/components/ConnectWearableButton";
 import { generateGeminiPlan } from '@/app/actions/gemini';
 import SocialParty from "@/components/SocialParty";
 import { useState, useEffect } from "react";
