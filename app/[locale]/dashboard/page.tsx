@@ -683,7 +683,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
           body: JSON.stringify({
   contents: [{ parts: [{ text: prompt }] }],
   generationConfig: {
-    maxOutputTokens: 250,
+    maxOutputTokens: 512,
     temperature: 0.7,
     thinkingConfig: {
       thinkingBudget: 0,
