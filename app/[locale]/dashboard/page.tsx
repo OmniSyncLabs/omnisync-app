@@ -666,13 +666,19 @@ export default function DashboardPage() {
       });
 
             // Geçici olarak DOM'a ekle (html2canvas'ın okuyabilmesi için şart)
-    container.style.position = "fixed";
-    container.style.left = "-9999px";
+        container.style.position = "fixed";
+    container.style.left = "0";
     container.style.top = "0";
-    container.style.width = "794px"; // A4 genişliği
+    container.style.width = "794px";
+    container.style.background = "#ffffff";
+    container.style.zIndex = "-9999";
+    container.style.pointerEvents = "none";
     document.body.appendChild(container);
 
+    await new Promise((r) => setTimeout(r, 100)); // <-- BURAYA EKLE
+
     try {
+
       const html2pdf = await loadHtml2Pdf();
       await html2pdf()
         .set({
