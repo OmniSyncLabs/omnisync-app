@@ -665,6 +665,13 @@ export default function DashboardPage() {
         document.head.appendChild(script);
       });
 
+        // Geçici olarak DOM'a ekle (html2canvas'ın okuyabilmesi için şart)
+    container.style.position = "fixed";
+    container.style.left = "-9999px";
+    container.style.top = "0";
+    container.style.width = "794px"; // A4 genişliği
+    document.body.appendChild(container);
+
     try {
       const html2pdf = await loadHtml2Pdf();
       await html2pdf()
@@ -672,12 +679,19 @@ export default function DashboardPage() {
           margin: 10,
           filename: `Akeon-HRV-Raporu-${new Date().toISOString().slice(0, 10)}.pdf`,
           image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         })
         .from(container)
         .save();
     } catch (err) {
+      console.error("PDF oluşturma hatası:", err);
+      alert(isTr ? "PDF oluşturulamadı, lütfen tekrar deneyin." : "Could not generate PDF, please try again.");
+    } finally {
+      // İşlem bitince geçici elementi temizle
+      document.body.removeChild(container);
+    }
+ catch (err) {
       console.error("PDF oluşturma hatası:", err);
       alert(isTr ? "PDF oluşturulamadı, lütfen tekrar deneyin." : "Could not generate PDF, please try again.");
     }
