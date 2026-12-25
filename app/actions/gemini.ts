@@ -43,24 +43,28 @@ export async function generateGeminiPlan(promptText: string, userPlan: string = 
 
     const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (!apiKey) {
+      console.error('❌ [Gemini] API Key bulunamadı! Vercel Environment Variables kontrol et.');
       return generateSimulatedPlan(promptText);
     }
 
     const ai = new GoogleGenAI({ apiKey });
     const systemPrompt = `
-      Gelen görev: "${promptText}"
-      Bu göreve uygun bir zaman planı ve kısa bir 'Task-Tip' (İpucu) üret.
-      JSON formatı:
-      {
-        "timeSlot": "21:00 - 22:00",
-        "effortLevel": "Beyin Yükü: Sev. 3",
-        "taskTip": "Görevin odağını bozmamak için telefonunu sessize al."
-      }
+Gelen görev: "${promptText}"
+Bu göreve uygun bir saat aralığı, beyin yükü seviyesi (1 ile 5 arası) ve kısa bir 'taskTip' (en fazla 1-2 cümlelik pratik ipucu) üret.
+SADECE şu JSON formatında yanıt ver:
+{
+  "timeSlot": "21:00 - 22:00",
+  "effortLevel": "Beyin Yükü: Sev. 3",
+  "taskTip": "Görevin odağını bozmamak için telefonunu sessize al."
+}
     `;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-2.5-flash',
       contents: systemPrompt,
+      config: {
+        responseMimeType: 'application/json',
+      },
     });
 
     if (response.text) {
@@ -69,8 +73,10 @@ export async function generateGeminiPlan(promptText: string, userPlan: string = 
       return { success: true, data: { ...parsedData, isSimulated: false } };
     }
 
+    console.warn('⚠️ [Gemini] Boş yanıt döndü, simülasyona geçiliyor.');
     return generateSimulatedPlan(promptText);
   } catch (error) {
+    console.error('❌ [Gemini] generateGeminiPlan Hatası:', error);
     return generateSimulatedPlan(promptText);
   }
 }
