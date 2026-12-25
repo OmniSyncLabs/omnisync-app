@@ -556,16 +556,16 @@ export default function DashboardPage() {
       }
     };
 
-    const loadInitialUser = async () => {
+            const loadInitialUser = async () => {
       setLoading(true);
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { user }, error } = await supabase.auth.getUser();
 
-      if (!session?.user) {
+      if (error || !user) {
         router.replace(`/${locale}`);
         return;
       }
 
-      applyUserData(session.user);
+      applyUserData(user);
 
       if (typeof window !== "undefined" && window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -574,6 +574,8 @@ export default function DashboardPage() {
       setIsHabitsLoaded(true);
       setLoading(false);
     };
+
+
 
     loadInitialUser();
 
