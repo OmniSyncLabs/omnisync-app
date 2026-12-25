@@ -683,12 +683,14 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
           body: JSON.stringify({
   contents: [{ parts: [{ text: prompt }] }],
   generationConfig: {
-    maxOutputTokens: 200,
+    maxOutputTokens: 250,
     temperature: 0.7,
+    thinkingConfig: {
+      thinkingBudget: 0,
+    },
   },
-})
+}),
 
-        });
 
         if (!res.ok) {
           console.warn(`⚠️ [Akeon AI Debug] Gemini Tip API isteği başarısız oldu (Status: ${res.status}). Fallback tip devreye giriyor.`);
