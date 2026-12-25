@@ -2585,6 +2585,10 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   {btError && (
                     <p className="text-[11px] text-amber-400 font-medium">{btError}</p>
                   )}
+                  <div className="pt-3 border-t border-slate-800/80">
+  <ConnectWearableButton />
+</div>
+
                 </div>
               </div>
             </div>
