@@ -545,6 +545,74 @@ export default function DashboardPage() {
   };
 
   const burnoutStatus = getBurnoutStatus();
+  // HRV & Sağlık PDF Raporu İndir (Plus)
+  const handleExportHrvPdf = () => {
+    if (userPlan !== "plus") {
+      setShowUpgradeModal(true);
+      return;
+    }
+
+    const rows = hrvHistory
+      .map(
+        (d) =>
+          `<tr>
+            <td style="padding:8px;border:1px solid #cbd5e1;">${d.date} (${d.label})</td>
+            <td style="padding:8px;border:1px solid #cbd5e1;">${d.bpm} bpm</td>
+            <td style="padding:8px;border:1px solid #cbd5e1;">${d.hrvMs ? `${d.hrvMs} ms` : "--"}</td>
+            <td style="padding:8px;border:1px solid #cbd5e1;">${d.count}</td>
+          </tr>`
+      )
+      .join("");
+
+    const win = window.open("", "_blank");
+    if (!win) return;
+
+    win.document.write(`
+      <html>
+        <head>
+          <title>Akeon - HRV & Sağlık Raporu</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 32px; color: #0f172a; }
+            h1 { margin-bottom: 4px; color: #0891b2; }
+            .meta { font-size: 12px; color: #475569; margin-bottom: 24px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+            th { background: #f1f5f9; padding: 8px; border: 1px solid #cbd5e1; text-align: left; }
+            .box { margin-top: 20px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; }
+          </style>
+        </head>
+        <body>
+          <h1>Akeon — HRV & Sağlık Raporu</h1>
+          <div class="meta">
+            Kullanıcı: <b>${userName}</b> (${userEmail}) • Tarih: ${new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US")}
+          </div>
+          <div class="box">
+            <b>3 Günlük Tükenmişlik Durumu:</b> ${
+              burnoutStatus.ready
+                ? `${burnoutStatus.level.toUpperCase()} (Ort. RR: ${burnoutStatus.avgHrv} ms, Değişim: ${burnoutStatus.trend} ms)`
+                : "Kalibrasyon sürüyor (en az 3 günlük veri gerekli)"
+            }
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Ort. Nabız</th>
+                <th>Ort. RR-Aralığı (HRV)</th>
+                <th>Ölçüm Sayısı</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows || `<tr><td colspan="4" style="padding:12px;text-align:center;">Henüz kayıtlı HRV verisi yok.</td></tr>`}
+            </tbody>
+          </table>
+          <script>
+            window.onload = function() { window.print(); };
+          </script>
+        </body>
+      </html>
+    `);
+    win.document.close();
+  };
 
   useEffect(() => {
     const applyUserData = (user: any) => {
