@@ -667,11 +667,12 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     }
   }, [selectedDay, habits, isHabitsLoaded]);
 
-   const generateRealtimeTip = async (level: number | null) => {
+     const generateRealtimeTip = async (level: number | null) => {
     if (!level) return;
     setIsTipLoading(true);
     setRealtimeAiTip("");
     const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+
     if (apiKey) {
       try {
         console.log("🚀 [Akeon AI Debug] Gemini Canlı Tip İsteği Gönderiliyor...");
@@ -690,31 +691,24 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
         });
 
         if (!res.ok) {
-          const errText = await res.text();
-          console.warn(`⚠️ [Akeon AI Debug] Gemini Tip API isteği başarısız oldu (Status: ${res.status}):`, errText);
-          setRealtimeAiTip(`API Hata (${res.status}): ${errText}`);
-          setIsTipLoading(false);
-          return;
+          console.warn(`⚠️ [Akeon AI Debug] Gemini Tip API isteği başarısız oldu (Status: ${res.status}). Fallback devreye giriyor.`);
         } else {
           const data = await res.json();
           console.log("🟢 [Akeon AI Debug] Gemini Tip Yanıtı:", data);
 
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (text) {
+          // Yarıda kesilmiş ("Zih", "Şu an zir" gibi) kısa yanıtları filtrele
+          if (text && text.length > 20) {
             setRealtimeAiTip(text);
-            setIsTipLoading(false);
-            return;
-          } else {
-            setRealtimeAiTip(`Boş yanıt: ${JSON.stringify(data)}`);
             setIsTipLoading(false);
             return;
           }
         }
       } catch (err) {
         console.error("❌ [Akeon AI Debug] AI Tip alma hatası:", err);
-
       }
     }
+
     const fallbackTips: Record<number, string> = {
       1: isTr ? "Anlık Analiz: Zihinsel enerjin bugün düşük seviyede. Hafif yürüyüş ve kitap okuma gibi düşük beyin yükü gerektiren rutinlere odaklan." : "AI Tip: Mental energy is low today. Focus on light activities like 15-minute walks or light reading.",
       2: isTr ? "Anlık Analiz: Hafif-orta zihinsel moddasın. Bugün rutin tekrar dersleri ve kelime ezberleri için harika bir gün." : "AI Tip: Light-moderate focus state. Ideal for vocabulary reviews and routine revision.",
