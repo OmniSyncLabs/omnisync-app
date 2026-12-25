@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { HealthConnect } from "capacitor-health-connect";
+import { Health } from "@capgo/capacitor-health";
 
 export function ConnectWearableButton() {
   const [loading, setLoading] = useState(false);
@@ -20,26 +20,23 @@ export function ConnectWearableButton() {
     setLoading(true);
     setStatus(null);
     try {
-      await HealthConnect.requestHealthPermissions({
-        read: ["HeartRate", "HeartRateVariabilityRmssd"],
+      await Health.requestAuthorization({
+        read: ["heartRate", "heartRateVariability"],
         write: [],
       });
 
-      const endTime = new Date().toISOString();
-      const startTime = new Date(
+      const endDate = new Date().toISOString();
+      const startDate = new Date(
         Date.now() - 7 * 24 * 60 * 60 * 1000
       ).toISOString();
 
-      const result = await HealthConnect.readRecords({
-        type: "HeartRateVariabilityRmssd",
-        timeRangeFilter: {
-          type: "between",
-          startTime,
-          endTime,
-        },
+      const result = await Health.readSamples({
+        dataType: "heartRateVariability",
+        startDate,
+        endDate,
       });
 
-      const count = result.records?.length ?? 0;
+      const count = result.samples?.length ?? 0;
       setStatus(`Health Connect senkronize edildi (${count} HRV kaydı).`);
     } catch (err) {
       console.error("[Health Connect Hatası]:", err);
