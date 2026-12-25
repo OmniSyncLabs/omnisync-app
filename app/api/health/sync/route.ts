@@ -15,9 +15,9 @@ export async function GET(req: NextRequest) {
     const endTime = new Date().toISOString();
     const startTime = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-    // Google Health API (REST) üzerinden HRV / nabız verilerini sorgula
+    // Google Health API (v4) üzerinden HRV verilerini sorgula
     const res = await fetch(
-      `https://health.googleapis.com/v4/users/me/dataTypes/heart_rate_variability/dataPoints?filter=startTime>="${startTime}" AND endTime<="${endTime}"`,
+      `https://health.googleapis.com/v4/users/me/dataTypes/heart-rate-variability/dataPoints?filter=startTime>="${startTime}" AND endTime<="${endTime}"`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
