@@ -690,6 +690,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     },
   },
 }),
+          });
 
 
         if (!res.ok) {
