@@ -129,7 +129,7 @@ export default function DashboardPage() {
   const [updateMsg, setUpdateMsg] = useState<string>("");
   const [isAnnual, setIsAnnual] = useState<boolean>(false);
 
-  // Paddle.js v2 script yükleyici
+    // Paddle.js v2 script yükleyici
   useEffect(() => {
     if (typeof window === "undefined") return;
     if ((window as any).Paddle) return;
@@ -145,11 +145,32 @@ export default function DashboardPage() {
         }
         Paddle.Initialize({
           token: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "",
+          eventCallback: (event: any) => {
+            if (event.name === "checkout.completed") {
+              // Webhook'un Supabase'i güncellemesi için kısa bir süre bekleyip oturumu yenile
+              setTimeout(async () => {
+                await supabase.auth.refreshSession();
+                const { data: { user } } = await supabase.auth.getUser();
+                if (user?.user_metadata?.plan) {
+                  setUserPlan(user.user_metadata.plan);
+                  localStorage.setItem("omni_user_plan", user.user_metadata.plan);
+                  setShowUpgradeModal(false);
+                  setUpdateMsg(
+                    isTr
+                      ? `Planınız ${user.user_metadata.plan.toUpperCase()} olarak güncellendi!`
+                      : `Your plan has been updated to ${user.user_metadata.plan.toUpperCase()}!`
+                  );
+                  setTimeout(() => setUpdateMsg(""), 5000);
+                }
+              }, 2000);
+            }
+          },
         });
       }
     };
     document.head.appendChild(script);
-  }, []);
+  }, [isTr]);
+
 
   const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
 
