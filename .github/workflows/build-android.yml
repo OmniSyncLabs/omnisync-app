@@ -31,6 +31,13 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Add Health Connect permissions to AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "READ_HEART_RATE_VARIABILITY" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.health.READ_HEART_RATE" />\n    <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY" />\n    <queries>\n        <package android:name="com.google.android.apps.healthdata" />\n    </queries>\n    <application|' "$MANIFEST"
+          fi
+
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
