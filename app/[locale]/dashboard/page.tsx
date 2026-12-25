@@ -628,19 +628,26 @@ export default function DashboardPage() {
 
     try {
       const jsPDF = await loadJsPdf();
+            const jsPDF = await loadJsPdf();
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       let y = 20;
 
       // Başlık
       doc.setFontSize(18);
       doc.setTextColor(8, 145, 178);
-      doc.text(safeText("Akeon - HRV & Saglik Raporu"), 14, y);
+      doc.text(
+        safeText(isTr ? "Akeon - HRV & Saglik Raporu" : "Akeon - HRV & Health Report"),
+        14,
+        y
+      );
       y += 8;
 
       doc.setFontSize(10);
       doc.setTextColor(71, 85, 105);
       doc.text(
-        safeText(`Kullanici: ${userName} (${userEmail})  |  Tarih: ${new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US")}`),
+        safeText(
+          `${isTr ? "Kullanici" : "User"}: ${userName} (${userEmail})  |  ${isTr ? "Tarih" : "Date"}: ${new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US")}`
+        ),
         14,
         y
       );
@@ -653,8 +660,12 @@ export default function DashboardPage() {
       doc.setFontSize(11);
       doc.setTextColor(15, 23, 42);
       const burnoutText = burnoutStatus.ready
-        ? `3 Gunluk Tukenmislik Durumu: ${burnoutStatus.level.toUpperCase()} (Ort. RR: ${burnoutStatus.avgHrv} ms, Degisim: ${burnoutStatus.trend} ms)`
-        : "3 Gunluk Tukenmislik Durumu: Kalibrasyon suruyor (en az 3 gunluk veri gerekli)";
+        ? isTr
+          ? `3 Gunluk Tukenmislik Durumu: ${burnoutStatus.level.toUpperCase()} (Ort. RR: ${burnoutStatus.avgHrv} ms, Degisim: ${burnoutStatus.trend} ms)`
+          : `3-Day Burnout Status: ${burnoutStatus.level.toUpperCase()} (Avg RR: ${burnoutStatus.avgHrv} ms, Trend: ${burnoutStatus.trend} ms)`
+        : isTr
+        ? "3 Gunluk Tukenmislik Durumu: Kalibrasyon suruyor (en az 3 gunluk veri gerekli)"
+        : "3-Day Burnout Status: Calibrating (at least 3 days of data required)";
       doc.text(safeText(burnoutText), 18, y + 3);
       y += 18;
 
@@ -663,16 +674,20 @@ export default function DashboardPage() {
       doc.rect(14, y - 5, 182, 9, "F");
       doc.setFontSize(10);
       doc.setTextColor(15, 23, 42);
-      doc.text("Tarih", 16, y + 1);
-      doc.text("Ort. Nabiz", 80, y + 1);
-      doc.text("Ort. RR-Araligi (HRV)", 115, y + 1);
-      doc.text("Olcum Sayisi", 165, y + 1);
+      doc.text(isTr ? "Tarih" : "Date", 16, y + 1);
+      doc.text(isTr ? "Ort. Nabiz" : "Avg. Heart Rate", 80, y + 1);
+      doc.text(isTr ? "Ort. RR-Araligi (HRV)" : "Avg. RR-Interval (HRV)", 115, y + 1);
+      doc.text(isTr ? "Olcum Sayisi" : "Readings", 165, y + 1);
       y += 10;
 
       // Tablo Satırları
       if (hrvHistory.length === 0) {
         doc.setTextColor(100, 116, 139);
-        doc.text(safeText("Henuz kayitli HRV verisi yok."), 16, y);
+        doc.text(
+          safeText(isTr ? "Henuz kayitli HRV verisi yok." : "No HRV data recorded yet."),
+          16,
+          y
+        );
         y += 10;
       } else {
         doc.setTextColor(30, 41, 59);
@@ -690,7 +705,11 @@ export default function DashboardPage() {
       // Dinamik Özet Kutusu
       doc.setFontSize(11);
       doc.setTextColor(14, 116, 144);
-      doc.text(safeText(isTr ? "Rapor Ozeti & Degerlendirme" : "Report Summary & Evaluation"), 14, y);
+      doc.text(
+        safeText(isTr ? "Rapor Ozeti & Degerlendirme" : "Report Summary & Evaluation"),
+        14,
+        y
+      );
       y += 7;
 
       doc.setFontSize(10);
@@ -698,7 +717,9 @@ export default function DashboardPage() {
       const summaryLines = doc.splitTextToSize(safeText(dynamicSummary), 180);
       doc.text(summaryLines, 14, y);
 
-      doc.save(`Akeon-HRV-Raporu-${new Date().toISOString().slice(0, 10)}.pdf`);
+      const filePrefix = isTr ? "Akeon-HRV-Raporu" : "Akeon-HRV-Report";
+      doc.save(`${filePrefix}-${new Date().toISOString().slice(0, 10)}.pdf`);
+
     } catch (err) {
       console.error("PDF olusturma hatasi:", err);
       alert(isTr ? "PDF olusturulamadi, lutfen tekrar deneyin." : "Could not generate PDF, please try again.");
