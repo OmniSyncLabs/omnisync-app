@@ -665,7 +665,7 @@ export default function DashboardPage() {
         document.head.appendChild(script);
       });
 
-        // Geçici olarak DOM'a ekle (html2canvas'ın okuyabilmesi için şart)
+            // Geçici olarak DOM'a ekle (html2canvas'ın okuyabilmesi için şart)
     container.style.position = "fixed";
     container.style.left = "-9999px";
     container.style.top = "0";
@@ -691,11 +691,8 @@ export default function DashboardPage() {
       // İşlem bitince geçici elementi temizle
       document.body.removeChild(container);
     }
- catch (err) {
-      console.error("PDF oluşturma hatası:", err);
-      alert(isTr ? "PDF oluşturulamadı, lütfen tekrar deneyin." : "Could not generate PDF, please try again.");
-    }
   };
+
 
 
   useEffect(() => {
