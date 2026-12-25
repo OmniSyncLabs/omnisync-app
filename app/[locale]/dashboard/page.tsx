@@ -605,99 +605,106 @@ export default function DashboardPage() {
       }
     }
 
-    // 2. HTML İçeriğini Hazırla
-    const rows = hrvHistory
-      .map(
-        (d) =>
-          `<tr>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${d.date} (${d.label})</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${d.bpm} bpm</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${d.hrvMs ? `${d.hrvMs} ms` : "--"}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${d.count}</td>
-          </tr>`
-      )
-      .join("");
-
-    const container = document.createElement("div");
-    container.style.padding = "28px";
-    container.style.fontFamily = "Arial, sans-serif";
-    container.style.color = "#0f172a";
-    container.style.background = "#ffffff";
-    container.innerHTML = `
-      <h1 style="margin:0 0 6px 0;color:#0891b2;font-size:22px;">Akeon — HRV & Sağlık Raporu</h1>
-      <div style="font-size:12px;color:#475569;margin-bottom:20px;">
-        Kullanıcı: <b>${userName}</b> (${userEmail}) • Tarih: ${new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US")}
-      </div>
-      <div style="padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;margin-bottom:18px;">
-        <b>3 Günlük Tükenmişlik Durumu:</b> ${
-          burnoutStatus.ready
-            ? `${burnoutStatus.level.toUpperCase()} (Ort. RR: ${burnoutStatus.avgHrv} ms, Değişim: ${burnoutStatus.trend} ms)`
-            : "Kalibrasyon sürüyor (en az 3 günlük veri gerekli)"
-        }
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr>
-            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Tarih</th>
-            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Ort. Nabız</th>
-            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Ort. RR-Aralığı (HRV)</th>
-            <th style="background:#f1f5f9;padding:8px;border:1px solid #cbd5e1;text-align:left;">Ölçüm Sayısı</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows || `<tr><td colspan="4" style="padding:12px;text-align:center;">Henüz kayıtlı HRV verisi yok.</td></tr>`}
-        </tbody>
-      </table>
-      <div style="margin-top:22px;padding:14px;background:#ecfeff;border:1px solid #a5f3fc;border-radius:8px;font-size:12.5px;line-height:1.55;">
-        <b style="color:#0e7490;display:block;margin-bottom:6px;">${isTr ? "Rapor Özeti & Değerlendirme" : "Report Summary & Evaluation"}</b>
-        ${dynamicSummary}
-      </div>
-    `;
-
-    // 3. html2pdf.js'i dinamik yükle ve doğrudan PDF dosyası olarak indir
-    const loadHtml2Pdf = (): Promise<any> =>
+        // 2. jsPDF'i dinamik yükle ve doğrudan gerçek PDF olarak oluştur (ekran görüntüsü almaz, asla boş çıkmaz)
+    const loadJsPdf = (): Promise<any> =>
       new Promise((resolve, reject) => {
-        if ((window as any).html2pdf) return resolve((window as any).html2pdf);
+        if ((window as any).jspdf?.jsPDF) return resolve((window as any).jspdf.jsPDF);
         const script = document.createElement("script");
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-        script.onload = () => resolve((window as any).html2pdf);
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+        script.onload = () => resolve((window as any).jspdf.jsPDF);
         script.onerror = reject;
         document.head.appendChild(script);
       });
 
-            // Geçici olarak DOM'a ekle (html2canvas'ın okuyabilmesi için şart)
-        container.style.position = "fixed";
-    container.style.left = "0";
-    container.style.top = "0";
-    container.style.width = "794px";
-    container.style.background = "#ffffff";
-    container.style.zIndex = "-9999";
-    container.style.pointerEvents = "none";
-    document.body.appendChild(container);
-
-    await new Promise((r) => setTimeout(r, 100)); // <-- BURAYA EKLE
+    // Türkçe karakterler jsPDF'in varsayılan fontunda bozulmasın diye güvenli metin çevirici
+    const safeText = (text: string) =>
+      text
+        .replace(/ğ/g, "g").replace(/Ğ/g, "G")
+        .replace(/ü/g, "u").replace(/Ü/g, "U")
+        .replace(/ş/g, "s").replace(/Ş/g, "S")
+        .replace(/ı/g, "i").replace(/İ/g, "I")
+        .replace(/ö/g, "o").replace(/Ö/g, "O")
+        .replace(/ç/g, "c").replace(/Ç/g, "C");
 
     try {
+      const jsPDF = await loadJsPdf();
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      let y = 20;
 
-      const html2pdf = await loadHtml2Pdf();
-      await html2pdf()
-        .set({
-          margin: 10,
-          filename: `Akeon-HRV-Raporu-${new Date().toISOString().slice(0, 10)}.pdf`,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        })
-        .from(container)
-        .save();
+      // Başlık
+      doc.setFontSize(18);
+      doc.setTextColor(8, 145, 178);
+      doc.text(safeText("Akeon - HRV & Saglik Raporu"), 14, y);
+      y += 8;
+
+      doc.setFontSize(10);
+      doc.setTextColor(71, 85, 105);
+      doc.text(
+        safeText(`Kullanici: ${userName} (${userEmail})  |  Tarih: ${new Date().toLocaleDateString(isTr ? "tr-TR" : "en-US")}`),
+        14,
+        y
+      );
+      y += 12;
+
+      // 3 Günlük Tükenmişlik Durumu
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(14, y - 5, 182, 12, "FD");
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      const burnoutText = burnoutStatus.ready
+        ? `3 Gunluk Tukenmislik Durumu: ${burnoutStatus.level.toUpperCase()} (Ort. RR: ${burnoutStatus.avgHrv} ms, Degisim: ${burnoutStatus.trend} ms)`
+        : "3 Gunluk Tukenmislik Durumu: Kalibrasyon suruyor (en az 3 gunluk veri gerekli)";
+      doc.text(safeText(burnoutText), 18, y + 3);
+      y += 18;
+
+      // Tablo Başlıkları
+      doc.setFillColor(241, 245, 249);
+      doc.rect(14, y - 5, 182, 9, "F");
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text("Tarih", 16, y + 1);
+      doc.text("Ort. Nabiz", 80, y + 1);
+      doc.text("Ort. RR-Araligi (HRV)", 115, y + 1);
+      doc.text("Olcum Sayisi", 165, y + 1);
+      y += 10;
+
+      // Tablo Satırları
+      if (hrvHistory.length === 0) {
+        doc.setTextColor(100, 116, 139);
+        doc.text(safeText("Henuz kayitli HRV verisi yok."), 16, y);
+        y += 10;
+      } else {
+        doc.setTextColor(30, 41, 59);
+        hrvHistory.forEach((d) => {
+          doc.text(safeText(`${d.date} (${d.label})`), 16, y);
+          doc.text(`${d.bpm} bpm`, 80, y);
+          doc.text(d.hrvMs ? `${d.hrvMs} ms` : "--", 115, y);
+          doc.text(String(d.count), 165, y);
+          y += 8;
+        });
+      }
+
+      y += 8;
+
+      // Dinamik Özet Kutusu
+      doc.setFontSize(11);
+      doc.setTextColor(14, 116, 144);
+      doc.text(safeText(isTr ? "Rapor Ozeti & Degerlendirme" : "Report Summary & Evaluation"), 14, y);
+      y += 7;
+
+      doc.setFontSize(10);
+      doc.setTextColor(30, 41, 59);
+      const summaryLines = doc.splitTextToSize(safeText(dynamicSummary), 180);
+      doc.text(summaryLines, 14, y);
+
+      doc.save(`Akeon-HRV-Raporu-${new Date().toISOString().slice(0, 10)}.pdf`);
     } catch (err) {
-      console.error("PDF oluşturma hatası:", err);
-      alert(isTr ? "PDF oluşturulamadı, lütfen tekrar deneyin." : "Could not generate PDF, please try again.");
-    } finally {
-      // İşlem bitince geçici elementi temizle
-      document.body.removeChild(container);
+      console.error("PDF olusturma hatasi:", err);
+      alert(isTr ? "PDF olusturulamadi, lutfen tekrar deneyin." : "Could not generate PDF, please try again.");
     }
   };
+
 
 
 
