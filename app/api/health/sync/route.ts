@@ -11,13 +11,9 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Son 7 günlük pencere
-    const endTime = new Date().toISOString();
-    const startTime = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-
-    // Google Health API (v4) üzerinden HRV verilerini sorgula
+    // Google Health API (v4) üzerinden HRV verilerini çek (filtresiz, son kayıtlar)
     const res = await fetch(
-      `https://health.googleapis.com/v4/users/me/dataTypes/heart-rate-variability/dataPoints?filter=startTime>="${startTime}" AND endTime<="${endTime}"`,
+      `https://health.googleapis.com/v4/users/me/dataTypes/heart-rate-variability/dataPoints?pageSize=20`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
