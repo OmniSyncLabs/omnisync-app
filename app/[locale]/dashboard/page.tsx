@@ -667,7 +667,7 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
     }
   }, [selectedDay, habits, isHabitsLoaded]);
 
-  const generateRealtimeTip = async (level: number | null) => {
+   const generateRealtimeTip = async (level: number | null) => {
     if (!level) return;
     setIsTipLoading(true);
     setRealtimeAiTip("");
@@ -676,25 +676,25 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
       try {
         console.log("🚀 [Akeon AI Debug] Gemini Canlı Tip İsteği Gönderiliyor...");
         const prompt = `Kullanıcının AI tarafından analiz edilmiş anlık zihinsel odak seviyesi: ${level}/5. Bu seviyedeki bir öğrenci/çalışan için tam şu an uygulanabilecek 1-2 cümlelik kişiselleştirilmiş, eyleme geçirici, özgün bir AI ritim ve odak tavsiyesi üret. Sadece tavsiye metnini yaz.`;
-        
+
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-  contents: [{ parts: [{ text: prompt }] }],
-  generationConfig: {
-    maxOutputTokens: 512,
-    temperature: 0.7,
-    thinkingConfig: {
-      thinkingBudget: 0,
-    },
-  },
-}),
-          });
-
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              maxOutputTokens: 512,
+              temperature: 0.7,
+            },
+          }),
+        });
 
         if (!res.ok) {
-          console.warn(`⚠️ [Akeon AI Debug] Gemini Tip API isteği başarısız oldu (Status: ${res.status}). Fallback tip devreye giriyor.`);
+          const errText = await res.text();
+          console.warn(`⚠️ [Akeon AI Debug] Gemini Tip API isteği başarısız oldu (Status: ${res.status}):`, errText);
+          setRealtimeAiTip(`API Hata (${res.status}): ${errText}`);
+          setIsTipLoading(false);
+          return;
         } else {
           const data = await res.json();
           console.log("🟢 [Akeon AI Debug] Gemini Tip Yanıtı:", data);
@@ -704,10 +704,15 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
             setRealtimeAiTip(text);
             setIsTipLoading(false);
             return;
+          } else {
+            setRealtimeAiTip(`Boş yanıt: ${JSON.stringify(data)}`);
+            setIsTipLoading(false);
+            return;
           }
         }
       } catch (err) {
         console.error("❌ [Akeon AI Debug] AI Tip alma hatası:", err);
+
       }
     }
     const fallbackTips: Record<number, string> = {
