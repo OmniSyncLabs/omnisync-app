@@ -515,6 +515,36 @@ export default function DashboardPage() {
   const [aiScheduling, setAiScheduling] = useState<boolean>(false);
 
   const currentDayHabits = habits.filter((h) => h.day === selectedDay);
+  // 3 Günlük HRV Tükenmişlik Erken Uyarı Analizi (Pro / Plus)
+  const getBurnoutStatus = () => {
+    const validDays = hrvHistory.filter((d) => d.hrvMs != null);
+    if (validDays.length < 3) {
+      return {
+        ready: false,
+        level: "calibrating" as const,
+        avgHrv: 0,
+        trend: 0,
+      };
+    }
+
+    const last3 = validDays.slice(-3);
+    const avgHrv = Math.round(
+      last3.reduce((sum, d) => sum + (d.hrvMs || 0), 0) / last3.length
+    );
+    const trend = (last3[2].hrvMs || 0) - (last3[0].hrvMs || 0);
+
+    // Son 3 günde ciddi düşüş varsa uyarı ver
+    const level =
+      trend <= -120 || avgHrv < 650
+        ? ("high" as const)
+        : trend <= -50 || avgHrv < 750
+        ? ("medium" as const)
+        : ("low" as const);
+
+    return { ready: true, level, avgHrv, trend };
+  };
+
+  const burnoutStatus = getBurnoutStatus();
 
   useEffect(() => {
     const applyUserData = (user: any) => {
@@ -1963,6 +1993,63 @@ SADECE RAKAM YAZ (Örn: 4). Başka hiçbir kelime veya açıklama yazma.
                   </div>
                 </div>
               )}
+              {/* 3 GÜNLÜK HRV TÜKENMİŞLİK ERKEN UYARI KARTI */}
+              <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider flex items-center gap-2 text-amber-400">
+                    🛡️ {isTr ? "Tükenmişlik Erken Uyarı Sistemi (3 Günlük HRV)" : "Burnout Early Warning (3-Day HRV)"}
+                  </h4>
+                  {userPlan === "free" || userPlan === "basic" ? (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-400">
+                      PRO
+                    </span>
+                  ) : burnoutStatus.ready ? (
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        burnoutStatus.level === "high"
+                          ? "bg-red-500/15 border-red-500/30 text-red-400"
+                          : burnoutStatus.level === "medium"
+                          ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                          : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                      }`}
+                    >
+                      {burnoutStatus.level === "high"
+                        ? isTr ? "Yüksek Risk" : "High Risk"
+                        : burnoutStatus.level === "medium"
+                        ? isTr ? "Orta Risk" : "Moderate Risk"
+                        : isTr ? "Düşük Risk" : "Low Risk"}
+                    </span>
+                  ) : null}
+                </div>
+
+                {userPlan === "free" || userPlan === "basic" ? (
+                  <p className="text-xs text-slate-400">
+                    {isTr
+                      ? "3 günlük HRV trendine göre otomatik tükenmişlik uyarısı almak için Pro veya Plus plana geçin."
+                      : "Upgrade to Pro or Plus to unlock automatic burnout alerts based on your 3-day HRV trend."}
+                  </p>
+                ) : !burnoutStatus.ready ? (
+                  <p className="text-xs text-slate-400">
+                    {isTr
+                      ? `Erken uyarı analizi için en az 3 günlük HRV ölçümü gerekiyor (${hrvHistory.filter((d) => d.hrvMs != null).length}/3 gün).`
+                      : `At least 3 days of HRV data are needed (${hrvHistory.filter((d) => d.hrvMs != null).length}/3 days).`}
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {burnoutStatus.level === "high"
+                      ? isTr
+                        ? `Dikkat! Son 3 günlük ortalama RR-Aralığın ${burnoutStatus.avgHrv} ms (${burnoutStatus.trend} ms değişim). Zihinsel ve fiziksel yorgunluk belirtileri artmış olabilir; bugün ağır görevleri azaltıp dinlenmeye öncelik ver.`
+                        : `Warning! Your 3-day average RR-Interval is ${burnoutStatus.avgHrv} ms (${burnoutStatus.trend} ms change). Consider reducing heavy tasks and prioritizing recovery today.`
+                      : burnoutStatus.level === "medium"
+                      ? isTr
+                        ? `Son 3 günlük ortalama RR-Aralığın ${burnoutStatus.avgHrv} ms (${burnoutStatus.trend > 0 ? "+" : ""}${burnoutStatus.trend} ms). Hafif bir yorgunluk eğilimi var; uyku ve mola aralıklarını aksatma.`
+                        : `Your 3-day average RR-Interval is ${burnoutStatus.avgHrv} ms (${burnoutStatus.trend > 0 ? "+" : ""}${burnoutStatus.trend} ms). Mild fatigue trend detected; protect your sleep and breaks.`
+                      : isTr
+                      ? `Harika gidiyorsun! Son 3 günlük ortalama RR-Aralığın ${burnoutStatus.avgHrv} ms ve toparlanma dengen stabil görünüyor.`
+                      : `Looking great! Your 3-day average RR-Interval is ${burnoutStatus.avgHrv} ms and your recovery balance is stable.`}
+                  </p>
+                )}
+              </div>
 
               <div className="p-4 bg-slate-950 border border-cyan-500/30 rounded-xl space-y-2">
                 <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
