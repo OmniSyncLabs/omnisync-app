@@ -6,7 +6,9 @@ function generateSimulatedPlan(promptText: string) {
   const lowerPrompt = promptText.toLowerCase();
 
   let timeSlot = '14:00 - 15:00';
-  if (lowerPrompt.includes('yatmadan') || lowerPrompt.includes('gece') || lowerPrompt.includes('akşam')) {
+  if (lowerPrompt.includes('uyku') || lowerPrompt.includes('uyu')) {
+    timeSlot = '23:00 - 07:00';
+  } else if (lowerPrompt.includes('yatmadan') || lowerPrompt.includes('gece') || lowerPrompt.includes('akşam')) {
     timeSlot = '21:30 - 22:30';
   } else if (lowerPrompt.includes('sabah') || lowerPrompt.includes('erken')) {
     timeSlot = '08:30 - 09:30';
@@ -15,8 +17,8 @@ function generateSimulatedPlan(promptText: string) {
   }
 
   let effortLevel = 'Beyin Yükü: Sev. 3';
-  const highFocusWords = ['kod', 'ders', 'matematik', 'sınav', 'proje', 'analiz', 'fizik', 'yazılım'];
-  const lowFocusWords = ['kitap', 'yürüyüş', 'müzik', 'dinlenme', 'dizi', 'film', 'su', 'mola'];
+  const highFocusWords = ['kod', 'ders', 'matematik', 'sınav', 'proje', 'analiz', 'fizik', 'yazılım', 'deneme'];
+  const lowFocusWords = ['kitap', 'yürüyüş', 'müzik', 'dinlenme', 'dizi', 'film', 'su', 'mola', 'uyku'];
 
   if (highFocusWords.some((word) => lowerPrompt.includes(word))) {
     effortLevel = 'Beyin Yükü: Sev. 5';
@@ -60,7 +62,7 @@ SADECE şu JSON formatında yanıt ver:
     `;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: systemPrompt,
       config: {
         responseMimeType: 'application/json',
